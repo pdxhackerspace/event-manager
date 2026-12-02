@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [v0.34.6] - 2026-12-01
+
+### Changed
+- Puma, the Redis client, PostCSS, and the development and CI tools are on their latest versions
+
 ## [v0.34.5] - 2026-12-01
 
 ### Added
