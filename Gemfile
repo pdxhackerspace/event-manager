@@ -65,7 +65,7 @@ gem "sidekiq"
 gem "sidekiq-scheduler"
 
 # Redis for Sidekiq
-gem "redis", "~> 6.0"
+gem "redis", "~> 6.1"
 
 # connection_pool for Sidekiq
 gem "connection_pool"
