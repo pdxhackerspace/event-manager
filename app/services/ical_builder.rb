@@ -109,7 +109,7 @@ class IcalBuilder
       e.dtend = self.class.utc_date_time(ends_at)
       e.dtstamp = self.class.utc_date_time(occurrence.updated_at)
       e.uid = self.class.uid_for(occurrence, @host)
-      e.summary = occurrence.event.title
+      e.summary = occurrence.title
       e.status = self.class.ical_status(occurrence.status)
       e.description = self.class.description_for(occurrence, page_url: page_url)
       html = self.class.html_description_for(occurrence, page_url: page_url)

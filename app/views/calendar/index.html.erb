@@ -82,8 +82,8 @@
             <div class="row align-items-center">
               <% if occurrence.banner.attached? %>
                 <div class="col-md-2 text-center">
-                  <%= link_to event_occurrence_path(occurrence), "aria-label": "View #{occurrence.event.title} on #{occurrence.occurs_at.strftime('%B %d')}" do %>
-                    <%= event_image_thumbnail_tag occurrence.banner, class: "img-thumbnail", style: "max-width: 100px; max-height: 100px; object-fit: cover; cursor: pointer;", alt: "Banner for #{occurrence.event.title}" %>
+                  <%= link_to event_occurrence_path(occurrence), "aria-label": "View #{occurrence.title} on #{occurrence.occurs_at.strftime('%B %d')}" do %>
+                    <%= event_image_thumbnail_tag occurrence.banner, class: "img-thumbnail", style: "max-width: 100px; max-height: 100px; object-fit: cover; cursor: pointer;", alt: "Banner for #{occurrence.title}" %>
                   <% end %>
                 </div>
               <% end %>
@@ -100,7 +100,7 @@
               </div>
               <div class="col-md-5">
                 <h5 class="mb-1">
-                  <%= link_to occurrence.event.title, event_path(occurrence.event), class: "text-decoration-none" %>
+                  <%= link_to occurrence.title, event_path(occurrence.event), class: "text-decoration-none" %>
                   <% if occurrence.status != 'active' %>
                     <%
                       badge_class = case occurrence.status

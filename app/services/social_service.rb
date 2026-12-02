@@ -244,9 +244,9 @@ class SocialService # rubocop:disable Metrics/ClassLength
     # short_parts and long_parts should be { text: "...", link_url: "...", link_text: "..." }
     def post_occurrence_reminder(occurrence, short_parts:, long_parts:, reminder_type: nil)
       image_url = banner_url_for(occurrence)
-      image_alt = occurrence.event.title
+      image_alt = occurrence.title
 
-      Rails.logger.info "SocialService: Posting occurrence reminder for '#{occurrence.event.title}'"
+      Rails.logger.info "SocialService: Posting occurrence reminder for '#{occurrence.title}'"
       Rails.logger.info "SocialService: Banner image URL: #{image_url || 'none'}"
 
       # Bluesky gets short message with facet link

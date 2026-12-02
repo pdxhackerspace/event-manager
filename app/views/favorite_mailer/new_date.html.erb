@@ -1,4 +1,4 @@
-<p>A new date was added for <strong><%= @event.title %></strong>.</p>
+<p>A new date was added for <strong><%= @title %></strong>.</p>
 <%= render "when", event: @event, occurrence: @occurrence %>
 <% if @occurrence&.rsvp_open? %>
   <p><%= link_to "RSVP", event_occurrence_url(@occurrence) %></p>
