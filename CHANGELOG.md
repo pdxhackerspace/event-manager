@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [v0.34.5] - 2026-12-01
+
+### Added
+- Hosts and admins can give a single date its own title when editing it. Leave it blank to use the event's title. The date's page, calendars, the dashboard, calendar files, the RSS feed, RSVP and reminder emails, and Slack and social reminders all show it, and people who favorited the event are told about the change
+
 ## [v0.34.4] - 2026-11-22
 
 ### Fixed
