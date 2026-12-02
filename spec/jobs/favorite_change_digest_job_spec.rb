@@ -52,6 +52,14 @@ RSpec.describe FavoriteChangeDigestJob, :mail, type: :job do
     expect(FavoriteChange.where(kind: 'banner')).to exist
   end
 
+  it 'records a custom title on one date' do
+    occurrence = event.occurrences.order(:occurs_at).first
+    occurrence.current_user_for_journal = host
+    occurrence.update!(custom_title: 'Special Edition')
+
+    expect(FavoriteChange.where(kind: 'title', event_occurrence: occurrence)).to exist
+  end
+
   it 'records a custom banner on one date' do
     occurrence = event.occurrences.order(:occurs_at).first
     image = event.event_images.create!(position: 1, in_pool: false)

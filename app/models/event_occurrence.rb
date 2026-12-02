@@ -15,6 +15,7 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Slugs are stable identifiers; only generate on create.
   before_validation :generate_slug, on: :create
   before_validation :normalize_custom_description_fields
+  before_validation :normalize_custom_title
   before_create :assign_pool_image, unless: :event_image_id?
 
   validates :occurs_at, presence: true
@@ -22,6 +23,7 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :slug, presence: true, uniqueness: true
   validates :relocated_to, presence: true, if: -> { status == 'relocated' }
   validates :capacity_override, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :custom_title, length: { maximum: 255 }
 
   # Allow finding by slug or ID
   def self.friendly_find(param)
@@ -132,6 +134,11 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_save :log_banner_change
 
   attr_accessor :current_user_for_journal
+
+  # Title for this date: the override if set, otherwise the series title.
+  def title
+    custom_title.presence || event_with_deleted&.title
+  end
 
   # Get the actual description (custom or inherited from event)
   def description
@@ -300,7 +307,7 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # Display name for this occurrence
   def name
-    "#{event.title} - #{occurs_at.strftime('%B %d, %Y')}"
+    "#{title} - #{occurs_at.strftime('%B %d, %Y')}"
   end
 
   def soft_delete
@@ -375,6 +382,10 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # belongs_to follows the default scope, which hides a soft-deleted series.
   def event_with_deleted
     event || Event.with_deleted.find_by(id: event_id)
+  end
+
+  def normalize_custom_title
+    self.custom_title = custom_title.to_s.strip.presence
   end
 
   def normalize_custom_description_fields

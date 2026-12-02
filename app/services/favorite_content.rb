@@ -19,6 +19,7 @@ class FavoriteContent
 
       record(occurrence.event, occurrence, 'description', actor) if description_changed?(occurrence, prefix: 'custom_')
       record(occurrence.event, occurrence, 'banner', actor) if occurrence_banner_changed?(occurrence)
+      record(occurrence.event, occurrence, 'title', actor) if occurrence.saved_change_to_custom_title?
     end
 
     private

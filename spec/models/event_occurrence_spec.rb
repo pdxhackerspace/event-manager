@@ -90,6 +90,27 @@ RSpec.describe EventOccurrence, type: :model do
     end
   end
 
+  describe '#title' do
+    let(:event) { create(:event, title: 'Open Hack Night') }
+
+    it 'uses the event title when no custom title is set' do
+      occurrence = create(:event_occurrence, event: event)
+      expect(occurrence.title).to eq('Open Hack Night')
+    end
+
+    it 'uses the custom title when set' do
+      occurrence = create(:event_occurrence, event: event, custom_title: 'Halloween Hack Night')
+      expect(occurrence.title).to eq('Halloween Hack Night')
+      expect(occurrence.name).to start_with('Halloween Hack Night - ')
+    end
+
+    it 'stores a blank custom title as nil' do
+      occurrence = create(:event_occurrence, event: event, custom_title: '   ')
+      expect(occurrence.custom_title).to be_nil
+      expect(occurrence.title).to eq('Open Hack Night')
+    end
+  end
+
   describe '#description' do
     let(:event) { create(:event, description: 'Event description') }
 

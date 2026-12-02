@@ -63,11 +63,11 @@ module ReminderMessageBuilder
 
     if message_type == :short
       # Short message for Bluesky
-      message = "#{event.title} is #{timing} at PDX Hackerspace on #{date_str} at #{time_str}."
+      message = "#{occurrence.title} is #{timing} at PDX Hackerspace on #{date_str} at #{time_str}."
       message += " Join us!" if message.length < 200
     else
       # Long message for Slack/Instagram
-      message = "📅 #{event.title} is #{timing} at PDX Hackerspace!\n"
+      message = "📅 #{occurrence.title} is #{timing} at PDX Hackerspace!\n"
       message += "🕐 #{date_str} at #{time_str} (#{duration_str})\n"
       message += "📍 #{occurrence.event_location.name}\n" if occurrence.event_location.present?
       if event.description.present?
@@ -88,53 +88,53 @@ module ReminderMessageBuilder
   end
 
   def cancelled_message_parts(occurrence, message_type)
-    event, date_str, time_str = occurrence_info(occurrence)
-    msg = message_type == :short ? short_cancelled(event, date_str, time_str) : long_cancelled(event, date_str, time_str, occurrence)
+    title, date_str, time_str = occurrence_info(occurrence)
+    msg = message_type == :short ? short_cancelled(title, date_str, time_str) : long_cancelled(title, date_str, time_str, occurrence)
     { text: msg, link_url: occurrence_url_for(occurrence), link_text: LINK_TEXT }
   end
 
-  def short_cancelled(event, date_str, time_str)
-    msg = "⚠️ CANCELLED: #{event.title} on #{date_str} at #{time_str}."
+  def short_cancelled(title, date_str, time_str)
+    msg = "⚠️ CANCELLED: #{title} on #{date_str} at #{time_str}."
     msg.length < 250 ? "#{msg} Sorry!" : msg
   end
 
-  def long_cancelled(event, date_str, time_str, occurrence)
-    msg = "⚠️ CANCELLED: #{event.title} scheduled for #{date_str} at #{time_str} has been cancelled."
+  def long_cancelled(title, date_str, time_str, occurrence)
+    msg = "⚠️ CANCELLED: #{title} scheduled for #{date_str} at #{time_str} has been cancelled."
     msg += "\nReason: #{occurrence.cancellation_reason}" if occurrence.cancellation_reason.present?
     "#{msg}\nWe apologize for any inconvenience."
   end
 
   def postponed_message_parts(occurrence, message_type)
-    event, date_str, time_str = occurrence_info(occurrence)
-    msg = message_type == :short ? short_postponed(event, date_str, occurrence) : long_postponed(event, date_str, time_str, occurrence)
+    title, date_str, time_str = occurrence_info(occurrence)
+    msg = message_type == :short ? short_postponed(title, date_str, occurrence) : long_postponed(title, date_str, time_str, occurrence)
     { text: msg, link_url: occurrence_url_for(occurrence), link_text: LINK_TEXT }
   end
 
-  def short_postponed(event, date_str, occurrence)
-    msg = "📅 POSTPONED: #{event.title} (was #{date_str})."
+  def short_postponed(title, date_str, occurrence)
+    msg = "📅 POSTPONED: #{title} (was #{date_str})."
     occurrence.postponed_until.present? ? "#{msg} New date: #{occurrence.postponed_until.strftime('%B %d')}." : msg
   end
 
-  def long_postponed(event, date_str, time_str, occurrence)
-    msg = "📅 POSTPONED: #{event.title} originally scheduled for #{date_str} at #{time_str} has been postponed."
+  def long_postponed(title, date_str, time_str, occurrence)
+    msg = "📅 POSTPONED: #{title} originally scheduled for #{date_str} at #{time_str} has been postponed."
     return msg if occurrence.postponed_until.blank?
 
     "#{msg}\nNew date: #{occurrence.postponed_until.strftime('%B %d, %Y at %I:%M %p')}."
   end
 
   def relocated_message_parts(occurrence, message_type)
-    event, date_str, time_str = occurrence_info(occurrence)
-    msg = message_type == :short ? short_relocated(event, date_str, occurrence) : long_relocated(event, date_str, time_str, occurrence)
+    title, date_str, time_str = occurrence_info(occurrence)
+    msg = message_type == :short ? short_relocated(title, date_str, occurrence) : long_relocated(title, date_str, time_str, occurrence)
     { text: msg, link_url: occurrence_url_for(occurrence), link_text: LINK_TEXT }
   end
 
-  def short_relocated(event, date_str, occurrence)
-    msg = "📍 RELOCATED: #{event.title} on #{date_str}"
+  def short_relocated(title, date_str, occurrence)
+    msg = "📍 RELOCATED: #{title} on #{date_str}"
     occurrence.relocated_to.present? ? "#{msg} moved to #{occurrence.relocated_to}." : "#{msg} has moved."
   end
 
-  def long_relocated(event, date_str, time_str, occurrence)
-    msg = "📍 RELOCATED: #{event.title} on #{date_str} at #{time_str} has moved to a new location."
+  def long_relocated(title, date_str, time_str, occurrence)
+    msg = "📍 RELOCATED: #{title} on #{date_str} at #{time_str} has moved to a new location."
     msg += "\n📍 New venue: #{occurrence.relocated_to}" if occurrence.relocated_to.present?
     msg += "\nNote: #{occurrence.cancellation_reason}" if occurrence.cancellation_reason.present?
     msg += "\nThe event continues at the new location (no longer at our space)."
@@ -142,7 +142,7 @@ module ReminderMessageBuilder
   end
 
   def occurrence_info(occurrence)
-    [occurrence.event, occurrence.occurs_at.strftime('%B %d, %Y'), occurrence.occurs_at.strftime('%I:%M %p')]
+    [occurrence.title, occurrence.occurs_at.strftime('%B %d, %Y'), occurrence.occurs_at.strftime('%I:%M %p')]
   end
 
   def occurrence_url_for(occurrence)

@@ -139,6 +139,23 @@ RSpec.describe "EventOccurrences", type: :request do
         expect(occurrence.custom_description).to eq("Custom description for this occurrence")
       end
 
+      it "updates the title for this date only" do
+        patch event_occurrence_path(occurrence), params: { event_occurrence: { custom_title: "Special Edition" } }
+        occurrence.reload
+        expect(occurrence.title).to eq("Special Edition")
+        expect(event.reload.title).not_to eq("Special Edition")
+
+        get event_occurrence_path(occurrence)
+        expect(Nokogiri::HTML(response.body).at_css('h1').text).to eq("Special Edition")
+      end
+
+      it "goes back to the event title when the title is cleared" do
+        occurrence.update!(custom_title: "Special Edition")
+        patch event_occurrence_path(occurrence), params: { event_occurrence: { custom_title: "" } }
+        expect(occurrence.reload.custom_title).to be_nil
+        expect(occurrence.title).to eq(event.title)
+      end
+
       it "regenerates the plain text from custom HTML when sync is on" do
         patch event_occurrence_path(occurrence), params: {
           event_occurrence: {

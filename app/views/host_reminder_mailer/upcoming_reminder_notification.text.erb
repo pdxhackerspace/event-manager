@@ -11,7 +11,7 @@ Hi <%= @user.name || @user.email %>,
 
 This is a reminder that a <%= @reminder_type == 'slack' ? 'Slack' : 'social media' %> post will be automatically sent TOMORROW for your event:
 
-EVENT: <%= @event.title %>
+EVENT: <%= @title %>
 DATE: <%= @occurrence.occurs_at.strftime('%A, %B %d, %Y at %I:%M %p') %> (<%= pluralize(@days_until_event, 'day') %> away)
 <% if @event.location.present? %>
 LOCATION: <%= @event.location.name %>
@@ -42,7 +42,7 @@ Or view the full event:
 
 ---
 
-You're receiving this because you're a host for "<%= @event.title %>".
+You're receiving this because you're a host for "<%= @title %>".
 To stop receiving these notifications, update your notification preferences:
 <%= edit_user_registration_url %>
 

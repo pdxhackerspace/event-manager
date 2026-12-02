@@ -1,4 +1,4 @@
-<p><strong><%= @event.title %></strong> <%= @change_sentence %>.</p>
+<p><strong><%= @title %></strong> <%= @change_sentence %>.</p>
 <% if @previous_start.present? %>
   <p>The series used to start <%= @previous_start.strftime('%A, %B %d, %Y at %I:%M %p') %>. It now starts <%= @event.start_time.strftime('%A, %B %d, %Y at %I:%M %p') %>.</p>
 <% end %>

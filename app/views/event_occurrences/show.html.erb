@@ -1,5 +1,5 @@
 <%# SEO Meta Tags %>
-<% page_title "#{@event.title} - #{@occurrence.occurs_at.strftime('%B %d, %Y')}" %>
+<% page_title "#{@occurrence.title} - #{@occurrence.occurs_at.strftime('%B %d, %Y')}" %>
 <% page_description @occurrence.description %>
 <% og_type 'event' %>
 <% canonical_url event_occurrence_url(@occurrence) %>
@@ -36,7 +36,7 @@
 
     <% if @occurrence.banner.attached? %>
       <figure class="mb-4 occurrence-banner">
-        <%= image_tag @occurrence.banner, class: "img-fluid rounded", style: "width: 100%; max-height: 400px; object-fit: cover;", alt: "Banner image for #{@event.title}", loading: "lazy", itemprop: "image" %>
+        <%= image_tag @occurrence.banner, class: "img-fluid rounded", style: "width: 100%; max-height: 400px; object-fit: cover;", alt: "Banner image for #{@occurrence.title}", loading: "lazy", itemprop: "image" %>
         <% if @occurrence.custom_banner? %>
           <figcaption class="text-muted mt-1"><small><i class="bi bi-image-fill" aria-hidden="true"></i> Custom banner for this occurrence</small></figcaption>
         <% end %>
@@ -44,7 +44,7 @@
     <% end %>
 
     <header class="d-flex justify-content-between align-items-start mb-3">
-      <h1 itemprop="name"><%= @event.title %></h1>
+      <h1 itemprop="name"><%= @occurrence.title %></h1>
       <% if @occurrence.status != 'active' %>
         <span class="badge bg-<%= case @occurrence.status
                                    when 'postponed' then 'warning'

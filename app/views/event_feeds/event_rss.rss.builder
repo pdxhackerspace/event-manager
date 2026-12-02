@@ -23,7 +23,7 @@ xml.rss version: "2.0", "xmlns:atom" => "http://www.w3.org/2005/Atom" do
     # Occurrence items
     @occurrences.each do |occurrence|
       xml.item do
-        xml.title "#{@event.title} - #{occurrence.occurs_at.strftime('%B %d, %Y')}"
+        xml.title "#{occurrence.title} - #{occurrence.occurs_at.strftime('%B %d, %Y')}"
         xml.link event_occurrence_url(occurrence)
         xml.guid event_occurrence_url(occurrence), isPermaLink: "true"
         xml.pubDate occurrence.created_at.rfc2822
