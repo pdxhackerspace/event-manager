@@ -26,6 +26,17 @@
     </small>
   </div>
 
+  <% if location.persisted? && location.resource_calendars.any? %>
+    <div class="mb-3">
+      <h2 class="h6">Equipment here</h2>
+      <ul class="mb-0">
+        <% location.resource_calendars.order(:name).each do |calendar| %>
+          <li><%= link_to calendar.name, resource_calendar_path(calendar) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <div class="mt-4">
     <%= f.submit class: "btn btn-primary" %>
     <%= link_to "Cancel", locations_path, class: "btn btn-secondary" %>

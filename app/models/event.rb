@@ -3,6 +3,7 @@ class Event < ApplicationRecord
 
   belongs_to :user # Original creator
   belongs_to :location, optional: true
+  belongs_to :resource_calendar, optional: true
   belongs_to :exclusive_requested_by, class_name: 'User', optional: true
   belongs_to :exclusive_reviewed_by, class_name: 'User', optional: true
   has_many :event_hosts, dependent: :destroy

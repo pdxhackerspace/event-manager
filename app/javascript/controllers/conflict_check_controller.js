@@ -55,6 +55,7 @@ export default class extends Controller {
     const names = [
       "event[start_time]", "event[duration]", "event[recurrence_type]",
       "event[busy]", "event[request_exclusive]", "event[conflict_buffer_minutes]",
+      "event[location_id]", "event[resource_calendar_id]",
       "event_occurrence[occurs_at]", "event_occurrence[duration_override]",
       "recurrence_interval", "recurrence_day"
     ]

@@ -15,6 +15,8 @@ class ResourceCalendarsController < ApplicationController
     @view = params[:view].to_s == 'list' ? 'list' : 'grid'
     @trainers = @calendar.trainer_emails
     @blocks = blocks_for_week
+    @unavailable = @calendar.blocking_occurrences(week_range)
+    @training = @calendar.upcoming_training
 
     respond_to do |format|
       format.html
@@ -91,10 +93,13 @@ class ResourceCalendarsController < ApplicationController
              .order(:starts_at)
   end
 
+  def week_range
+    @week_start.in_time_zone...((@week_start + 7).in_time_zone)
+  end
+
   def blocks_for_week
-    week_end = @week_start + 7
     @calendar.calendar_blocks.active
-             .where('starts_at < ? AND ends_at > ?', week_end.in_time_zone, @week_start.in_time_zone)
+             .where('starts_at < ? AND ends_at > ?', week_range.end, week_range.begin)
              .includes(:user)
              .order(:starts_at)
   end
