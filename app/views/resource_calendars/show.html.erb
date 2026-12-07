@@ -9,6 +9,14 @@
       <span class="badge text-bg-secondary">Members</span>
     <% end %>
   </div>
+  <div class="d-flex gap-2">
+    <% if user_signed_in? && !@calendar.archived? && !@calendar.out_of_service? && policy(CalendarBlock.new(resource_calendar: @calendar, user: current_user, kind: "reservation")).create? %>
+      <%= link_to "Reserve", new_resource_calendar_calendar_block_path(@calendar), class: "btn btn-primary" %>
+    <% end %>
+    <% if user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? %>
+      <%= link_to "Schedule maintenance", new_resource_calendar_calendar_block_path(@calendar, kind: "maintenance"), class: "btn btn-outline-primary" %>
+    <% end %>
+  </div>
   <% if policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy? %>
     <div class="d-flex gap-2">
       <% if policy(@calendar).update? %>
@@ -73,10 +81,39 @@
   </div>
 </div>
 
-<p class="text-muted">Nothing is scheduled this week.</p>
+<% if @blocks.empty? %>
+  <p class="text-muted">Nothing is scheduled this week.</p>
+<% end %>
 
 <% if @view == "list" %>
-  <p>No reservations or maintenance in this week.</p>
+  <% if @blocks.empty? %>
+    <p>No reservations or maintenance in this week.</p>
+  <% else %>
+    <ul class="list-group">
+      <% @blocks.each do |block| %>
+        <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <strong><%= block.schedule_label %></strong>
+            <div><%= block.starts_at.in_time_zone.strftime("%a %-d %H:%M") %> – <%= block.ends_at.in_time_zone.strftime("%H:%M") %></div>
+            <% if block.note.present? && (block.maintenance? || block.user == current_user || (user_signed_in? && @calendar.trainer?(current_user))) %>
+              <div class="text-muted"><%= block.note %></div>
+            <% end %>
+          </div>
+          <div class="d-flex gap-2">
+            <% if policy(block).update? %>
+              <%= link_to "Edit", edit_resource_calendar_calendar_block_path(@calendar, block), class: "btn btn-sm btn-outline-primary" %>
+            <% end %>
+            <% if policy(block).release? %>
+              <%= button_to "Release", release_resource_calendar_calendar_block_path(@calendar, block), method: :post, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
+            <% end %>
+            <% if policy(block).cancel? %>
+              <%= button_to "Cancel", cancel_resource_calendar_calendar_block_path(@calendar, block), method: :post, class: "btn btn-sm btn-outline-danger", form_class: "d-inline", data: { turbo_confirm: "Cancel this booking?" } %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 <% else %>
   <div class="table-responsive">
     <table class="table table-bordered table-sm align-middle">
@@ -93,7 +130,12 @@
           <tr>
             <th scope="row"><%= @calendar.slot_label(index) %></th>
             <% @days.each do |day| %>
-              <td data-day="<%= day.iso8601 %>" data-minute="<%= index * @calendar.slot_minutes %>"></td>
+              <% covering = @blocks.find { |block| block.covers_slot?(day, index * @calendar.slot_minutes, @calendar.slot_minutes) } %>
+              <td data-day="<%= day.iso8601 %>" data-minute="<%= index * @calendar.slot_minutes %>">
+                <% if covering %>
+                  <span class="badge text-bg-<%= covering.maintenance? ? "secondary" : "primary" %>"><%= covering.schedule_label %></span>
+                <% end %>
+              </td>
             <% end %>
           </tr>
         <% end %>

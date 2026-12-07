@@ -1,0 +1,3 @@
+<h1><%= @block.maintenance? ? "Schedule maintenance" : "Reserve" %> <%= @calendar.name %></h1>
+<p class="text-muted">Times use <%= pluralize(@calendar.slot_minutes, "minute") %> slots.</p>
+<%= render "form", calendar: @calendar, block: @block %>

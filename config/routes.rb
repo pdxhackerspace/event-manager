@@ -144,6 +144,12 @@ Rails.application.routes.draw do
     member do
       post :archive
     end
+    resources :calendar_blocks, path: 'blocks', except: %i[index show] do
+      member do
+        post :cancel
+        post :release
+      end
+    end
   end
 
   # Calendar view

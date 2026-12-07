@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
 
@@ -41,6 +42,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "calendar_blocks", force: :cascade do |t|
+    t.bigint "resource_calendar_id", null: false
+    t.bigint "user_id"
+    t.string "kind", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "status", default: "active", null: false
+    t.text "note"
+    t.boolean "show_name"
+    t.bigint "cancelled_by_id"
+    t.text "cancellation_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cancelled_by_id"], name: "index_calendar_blocks_on_cancelled_by_id"
+    t.index ["resource_calendar_id", "user_id", "status"], name: "index_calendar_blocks_on_calendar_user_and_status"
+    t.index ["resource_calendar_id"], name: "index_calendar_blocks_on_resource_calendar_id"
+    t.index ["user_id"], name: "index_calendar_blocks_on_user_id"
+    t.check_constraint "ends_at > starts_at", name: "calendar_blocks_ends_after_start"
+    t.check_constraint "kind::text = ANY (ARRAY['reservation'::character varying, 'maintenance'::character varying]::text[])", name: "calendar_blocks_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'cancelled'::character varying]::text[])", name: "calendar_blocks_status_check"
+    t.exclusion_constraint "resource_calendar_id WITH =, tsrange(starts_at, ends_at) WITH &&", where: "(status)::text = 'active'::text", using: :gist, name: "calendar_blocks_no_overlap"
   end
 
   create_table "event_hosts", force: :cascade do |t|
@@ -412,6 +436,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "calendar_blocks", "resource_calendars"
+  add_foreign_key "calendar_blocks", "users", column: "cancelled_by_id", on_delete: :nullify
+  add_foreign_key "calendar_blocks", "users", on_delete: :nullify
   add_foreign_key "event_hosts", "events"
   add_foreign_key "event_hosts", "users"
   add_foreign_key "event_images", "events"

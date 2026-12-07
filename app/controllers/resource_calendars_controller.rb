@@ -14,6 +14,7 @@ class ResourceCalendarsController < ApplicationController
     @days = (0..6).map { |offset| @week_start + offset }
     @view = params[:view].to_s == 'list' ? 'list' : 'grid'
     @trainers = @calendar.trainer_emails
+    @blocks = blocks_for_week
   end
 
   def new
@@ -62,6 +63,14 @@ class ResourceCalendarsController < ApplicationController
 
   def set_calendar
     @calendar = ResourceCalendar.find_by!(slug: params.expect(:slug))
+  end
+
+  def blocks_for_week
+    week_end = @week_start + 7
+    @calendar.calendar_blocks.active
+             .where('starts_at < ? AND ends_at > ?', week_end.in_time_zone, @week_start.in_time_zone)
+             .includes(:user)
+             .order(:starts_at)
   end
 
   def week_start_param
