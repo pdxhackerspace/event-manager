@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -429,8 +429,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.boolean "favorite_emails_enabled", default: true, null: false
     t.string "directory_groups", default: [], null: false, array: true
     t.boolean "show_name_on_reservations", default: false, null: false
+    t.string "reservation_feed_token"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true, where: "((provider IS NOT NULL) AND (uid IS NOT NULL))"
+    t.index ["reservation_feed_token"], name: "index_users_on_reservation_feed_token", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["role"], name: "index_users_on_role"
     t.index ["username"], name: "index_users_on_username"

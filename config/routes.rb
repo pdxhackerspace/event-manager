@@ -146,6 +146,9 @@ Rails.application.routes.draw do
       post :out_of_service
       post :back_in_service
       get :ical, defaults: { format: 'ics' }
+      get :embed
+      get :now
+      get :qr
     end
     resources :calendar_blocks, path: 'blocks', except: %i[index show] do
       member do
@@ -154,6 +157,8 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  get 'reservations/:token', to: 'reservation_feeds#show', defaults: { format: 'ics' }, as: :reservation_feed
 
   # Calendar view
   get 'calendar', to: 'calendar#index', as: 'calendar'

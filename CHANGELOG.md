@@ -9,6 +9,7 @@
 - A reservation shows your name only to you, to trainers, and to everyone else if you opt in. Otherwise it says Reserved, and the note stays off the public calendar and its feed
 - A class can be tied to a machine, and that time shows as unavailable. A busy event can also block every machine at its location. Saving an event still goes through when someone already reserved the machine; the form only warns you
 - Trainers can schedule maintenance over existing reservations after confirming they will be cancelled, and can mark a machine out of service. Those reservations stay on the calendar, and the people who booked are emailed
+- Each machine has a subscribe link, an embeddable week view, a now-and-next screen, and a QR code. Your own reservations are on a private feed linked from the equipment page
 
 ## [v0.34.4] - 2026-11-22
 

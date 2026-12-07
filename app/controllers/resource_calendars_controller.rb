@@ -1,5 +1,8 @@
 class ResourceCalendarsController < ApplicationController
-  before_action :set_calendar, only: %i[show edit update destroy archive ical out_of_service back_in_service]
+  helper_method :schedule_viewer
+
+  before_action :set_calendar, only: %i[show edit update destroy archive ical embed now qr out_of_service back_in_service]
+  before_action :allow_iframe, only: %i[embed now]
 
   def index
     authorize ResourceCalendar
@@ -10,12 +13,9 @@ class ResourceCalendarsController < ApplicationController
 
   def show
     authorize @calendar
-    @week_start = week_start_param
-    @days = (0..6).map { |offset| @week_start + offset }
+    load_week
     @view = params[:view].to_s == 'list' ? 'list' : 'grid'
     @trainers = @calendar.trainer_emails
-    @blocks = blocks_for_week
-    @unavailable = @calendar.blocking_occurrences(week_range)
     @training = @calendar.upcoming_training
 
     respond_to do |format|
@@ -31,10 +31,37 @@ class ResourceCalendarsController < ApplicationController
                               name: @calendar.name,
                               publish: true)
     feed_blocks.each { |block| builder.add_block(block, viewer: nil) }
+    feed_unavailable.each { |occurrence| builder.add_unavailable(occurrence) }
 
     respond_to do |format|
       format.ics { render plain: builder.to_ical, content_type: 'text/calendar' }
     end
+  end
+
+  def embed
+    authorize @calendar, :show?
+    @anonymous_schedule = true
+    load_week
+    @view = 'grid'
+    @trainers = nil
+    @training = []
+    render :show, layout: 'embed'
+  end
+
+  def now
+    authorize @calendar, :show?
+    @anonymous_schedule = true
+    @current_block = @calendar.calendar_blocks.active.covering(Time.current).includes(:user, :resource_calendar).order(:starts_at).first
+    moment = Time.current
+    @current_event = @calendar.blocking_occurrences(moment...(moment.advance(minutes: 1))).first
+    @upcoming = next_commitment
+    render layout: 'embed'
+  end
+
+  def qr
+    authorize @calendar, :show?
+    code = RQRCode::QRCode.new(resource_calendar_url(@calendar))
+    send_data code.as_svg(module_size: 6, standalone: true), type: 'image/svg+xml', disposition: 'inline'
   end
 
   def new
@@ -98,6 +125,32 @@ class ResourceCalendarsController < ApplicationController
     @calendar = ResourceCalendar.find_by!(slug: params.expect(:slug))
   end
 
+  def schedule_viewer
+    return if @anonymous_schedule
+
+    current_user
+  end
+
+  def allow_iframe
+    response.headers.delete('X-Frame-Options')
+  end
+
+  def load_week
+    @week_start = week_start_param
+    @days = (0..6).map { |offset| @week_start + offset }
+    @blocks = blocks_for_week
+    @unavailable = @calendar.blocking_occurrences(week_range)
+  end
+
+  def next_commitment
+    block = @calendar.calendar_blocks.active.where('starts_at > ?', Time.current).includes(:user, :resource_calendar).order(:starts_at).first
+    event = @calendar.blocking_occurrences(Time.current...(7.days.from_now)).find { |occurrence| occurrence.occurs_at > Time.current }
+    return { kind: :block, record: block } if block && (event.nil? || block.starts_at <= event.occurs_at)
+    return { kind: :event, record: event } if event
+
+    nil
+  end
+
   def notify_out_of_service
     window = Time.current...(7.days.from_now)
     @calendar.calendar_blocks.active.reservations
@@ -115,6 +168,10 @@ class ResourceCalendarsController < ApplicationController
              .where('starts_at < ? AND ends_at > ?', window_end, Time.current)
              .includes(:user, :resource_calendar)
              .order(:starts_at)
+  end
+
+  def feed_unavailable
+    @calendar.blocking_occurrences(Time.current...6.months.from_now)
   end
 
   def week_range
