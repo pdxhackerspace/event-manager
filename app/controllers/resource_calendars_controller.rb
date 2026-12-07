@@ -78,6 +78,7 @@ class ResourceCalendarsController < ApplicationController
     authorize @calendar
 
     if @calendar.save
+      CalendarChangeLog.equipment(@calendar, current_user, 'created')
       redirect_to @calendar, notice: 'Equipment was added.'
     else
       render :new, status: :unprocessable_content
@@ -88,6 +89,7 @@ class ResourceCalendarsController < ApplicationController
     authorize @calendar
 
     if @calendar.update(calendar_params)
+      CalendarChangeLog.equipment(@calendar, current_user, 'updated', @calendar.saved_changes.except('updated_at'))
       redirect_to @calendar, notice: 'Equipment was updated.'
     else
       render :edit, status: :unprocessable_content
@@ -103,12 +105,14 @@ class ResourceCalendarsController < ApplicationController
   def archive
     authorize @calendar, :archive?
     @calendar.update!(archived_at: Time.current)
+    CalendarChangeLog.equipment(@calendar, current_user, 'archived')
     redirect_to resource_calendars_path, notice: 'Equipment was archived.'
   end
 
   def out_of_service
     authorize @calendar, :set_out_of_service?
     @calendar.update!(out_of_service_since: Time.current, out_of_service_note: params[:out_of_service_note].to_s.strip.presence)
+    CalendarChangeLog.equipment(@calendar, current_user, 'out_of_service', { 'note' => @calendar.out_of_service_note }.compact)
     notify_out_of_service
     redirect_to @calendar, notice: 'This equipment is out of service. Existing reservations are kept.'
   end
@@ -116,6 +120,7 @@ class ResourceCalendarsController < ApplicationController
   def back_in_service
     authorize @calendar, :set_out_of_service?
     @calendar.update!(out_of_service_since: nil, out_of_service_note: nil)
+    CalendarChangeLog.equipment(@calendar, current_user, 'back_in_service')
     redirect_to @calendar, notice: 'This equipment is back in service.'
   end
 

@@ -10,6 +10,7 @@
 - A class can be tied to a machine, and that time shows as unavailable. A busy event can also block every machine at its location. Saving an event still goes through when someone already reserved the machine; the form only warns you
 - Trainers can schedule maintenance over existing reservations after confirming they will be cancelled, and can mark a machine out of service. Those reservations stay on the calendar, and the people who booked are emailed
 - Each machine has a subscribe link, an embeddable week view, a now-and-next screen, and a QR code. Your own reservations are on a private feed linked from the equipment page
+- The activity journal records equipment and reservation changes. Each night, a future reservation is cancelled when its owner no longer has access to that machine, and they are emailed
 
 ## [v0.34.4] - 2026-11-22
 

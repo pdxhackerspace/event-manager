@@ -27,7 +27,9 @@ class CalendarBlockBooker
     block = build(attributes)
     return MaintenanceReplacement.new(block, actor).call if MaintenanceReplacement.ready?(block, confirm: @confirm) && rejection(block, :create).nil?
 
-    reject_or_save(block, :create)
+    saved = reject_or_save(block, :create)
+    CalendarChangeLog.block(saved, actor, 'created')
+    saved
   end
 
   def update(block, attributes)
@@ -36,7 +38,10 @@ class CalendarBlockBooker
     block.note = attributes[:note].to_s.strip.presence if attributes.key?(:note)
     assign_privacy(block, attributes)
     reject_or_save(block, :update)
-    MaintenanceReplacement.notify_staff(block) if staff_edit && block.errors.empty?
+    if block.errors.empty?
+      MaintenanceReplacement.notify_staff(block) if staff_edit
+      CalendarChangeLog.block(block, actor, 'updated')
+    end
     block
   end
 
@@ -50,8 +55,11 @@ class CalendarBlockBooker
     block.status = 'cancelled'
     block.cancelled_by = actor
     block.cancellation_reason = reason.to_s.strip.presence
-    block.save
-    MaintenanceReplacement.notify_staff(block) if staff_cancel && block.cancelled?
+    saved = block.save
+    if saved
+      MaintenanceReplacement.notify_staff(block) if staff_cancel
+      CalendarChangeLog.block(block, actor, 'cancelled')
+    end
     block
   end
 
@@ -64,6 +72,7 @@ class CalendarBlockBooker
 
     block.ends_at = rounded_up(Time.current)
     save_block(block)
+    CalendarChangeLog.block(block, actor, 'released')
     block
   end
 
