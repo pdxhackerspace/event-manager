@@ -9,6 +9,8 @@ RSpec.describe EventJournal, type: :model do
     it { is_expected.to belong_to(:event).optional }
     it { is_expected.to belong_to(:user).optional }
     it { is_expected.to belong_to(:occurrence).optional }
+    it { is_expected.to belong_to(:resource_calendar).optional }
+    it { is_expected.to belong_to(:calendar_block).optional }
   end
 
   describe 'scopes' do

@@ -44,6 +44,7 @@ class MaintenanceReplacement
   def finish(replaced)
     if @block.persisted?
       replaced.each { |reservation| deliver(reservation) }
+      CalendarChangeLog.block(@block, @actor, 'created')
     elsif @block.errors.empty?
       @block.errors.add(:base, CalendarBlockBooker::MESSAGES[:overlap])
     end
@@ -51,6 +52,7 @@ class MaintenanceReplacement
 
   def cancel(reservation)
     reservation.update!(status: 'cancelled', cancelled_by: @actor, cancellation_reason: 'Maintenance')
+    CalendarChangeLog.block(reservation, @actor, 'cancelled')
   end
 
   def deliver(reservation)

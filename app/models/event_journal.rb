@@ -2,6 +2,8 @@ class EventJournal < ApplicationRecord
   belongs_to :event, optional: true  # Optional so journals persist after event deletion
   belongs_to :user, optional: true   # Optional so journals persist after user deletion
   belongs_to :occurrence, class_name: 'EventOccurrence', optional: true
+  belongs_to :resource_calendar, optional: true
+  belongs_to :calendar_block, optional: true
 
   validates :action, presence: true
 
@@ -14,6 +16,19 @@ class EventJournal < ApplicationRecord
       user: user,
       action: action,
       change_data: changed_attributes
+    )
+  end
+
+  # Log an equipment calendar or reservation change. The block id is kept after the booking is deleted.
+  def self.log_calendar_change(calendar, user, action, data = {}, block: nil)
+    payload = data.to_h.stringify_keys
+    payload['equipment'] ||= calendar&.name
+    create!(
+      user: user,
+      action: action,
+      resource_calendar: calendar,
+      calendar_block: block,
+      change_data: payload
     )
   end
 
@@ -30,6 +45,8 @@ class EventJournal < ApplicationRecord
 
   # Human-readable change summary
   def summary
+    return EquipmentSummary.new(self).text if equipment_entry?
+
     case action
     when 'created' then created_summary
     when 'updated' then updated_summary
@@ -65,6 +82,10 @@ class EventJournal < ApplicationRecord
   end
 
   private
+
+  def equipment_entry?
+    resource_calendar_id.present? || calendar_block_id.present? || change_data&.dig('equipment').present?
+  end
 
   def exclusive_override_summary
     names = Array(change_data['overlapped']).join(', ')

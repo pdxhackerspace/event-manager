@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -92,15 +92,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
     t.string "action", null: false
     t.jsonb "change_data", default: {}
     t.datetime "created_at", null: false
-    t.bigint "event_id", null: false
+    t.bigint "event_id"
     t.bigint "occurrence_id"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.bigint "resource_calendar_id"
+    t.bigint "calendar_block_id"
     t.index ["action"], name: "index_event_journals_on_action"
+    t.index ["calendar_block_id"], name: "index_event_journals_on_calendar_block_id"
     t.index ["created_at"], name: "index_event_journals_on_created_at"
     t.index ["event_id", "created_at"], name: "index_event_journals_on_event_id_and_created_at"
     t.index ["event_id"], name: "index_event_journals_on_event_id"
     t.index ["occurrence_id"], name: "index_event_journals_on_occurrence_id"
+    t.index ["resource_calendar_id"], name: "index_event_journals_on_resource_calendar_id"
     t.index ["user_id"], name: "index_event_journals_on_user_id"
   end
 
@@ -449,6 +453,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
   add_foreign_key "event_images", "events"
   add_foreign_key "event_journals", "event_occurrences", column: "occurrence_id", on_delete: :nullify
   add_foreign_key "event_journals", "events"
+  add_foreign_key "event_journals", "resource_calendars", on_delete: :nullify
   add_foreign_key "event_journals", "users"
   add_foreign_key "event_occurrences", "event_images"
   add_foreign_key "event_occurrences", "event_occurrences", column: "postponed_to_id", on_delete: :nullify
