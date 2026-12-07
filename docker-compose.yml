@@ -48,6 +48,15 @@ services:
       AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID}
       AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET}
       AUTHENTIK_SITE_URL: ${AUTHENTIK_SITE_URL}
+      LDAP_HOST: ${LDAP_HOST:-}
+      LDAP_PORT: ${LDAP_PORT:-636}
+      LDAP_TLS: ${LDAP_TLS:-true}
+      LDAP_BIND_DN: ${LDAP_BIND_DN:-}
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:-}
+      LDAP_BASE_DN: ${LDAP_BASE_DN:-}
+      LDAP_USER_FILTER: ${LDAP_USER_FILTER:-(mail=%{email})}
+      LDAP_GROUP_ATTRIBUTE: ${LDAP_GROUP_ATTRIBUTE:-memberOf}
+      LDAP_CACHE_SECONDS: ${LDAP_CACHE_SECONDS:-300}
     volumes:
       # In production, don't mount source code as volume
       # Only mount persistent storage
@@ -77,6 +86,15 @@ services:
       SECRET_KEY_BASE: ${SECRET_KEY_BASE}
       DATABASE_URL: postgres://${DATABASE_USER}:${DATABASE_PASSWORD}@${DATABASE_HOST}/${DATABASE_NAME}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      LDAP_HOST: ${LDAP_HOST:-}
+      LDAP_PORT: ${LDAP_PORT:-636}
+      LDAP_TLS: ${LDAP_TLS:-true}
+      LDAP_BIND_DN: ${LDAP_BIND_DN:-}
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:-}
+      LDAP_BASE_DN: ${LDAP_BASE_DN:-}
+      LDAP_USER_FILTER: ${LDAP_USER_FILTER:-(mail=%{email})}
+      LDAP_GROUP_ATTRIBUTE: ${LDAP_GROUP_ATTRIBUTE:-memberOf}
+      LDAP_CACHE_SECONDS: ${LDAP_CACHE_SECONDS:-300}
     volumes:
       # Sidekiq processes image variants and spectra6 banners, so it needs the
       # same Active Storage volume the web container writes uploads to.

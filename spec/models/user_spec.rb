@@ -118,6 +118,11 @@ RSpec.describe User, type: :model do
         expect(user.name).to eq('OAuth User')
       end
 
+      it 'stores an empty directory group snapshot when the claim is missing' do
+        user = described_class.from_omniauth(auth)
+        expect(user.directory_groups).to eq([])
+      end
+
       it 'stores the Authentik username when one is sent' do
         auth.info.nickname = 'oauthuser'
         user = described_class.from_omniauth(auth)
@@ -279,6 +284,24 @@ RSpec.describe User, type: :model do
         expect(user.can_create_events).to be true
       end
 
+      it 'stores the groups claim as the directory group snapshot' do
+        auth.extra.raw_info['groups'] = ['Laser Users', ' Laser Users ', '', 'Trainers']
+        user = described_class.from_omniauth(auth)
+        expect(user.reload.directory_groups).to eq(['Laser Users', 'Trainers'])
+      end
+
+      it 'splits a comma-separated groups claim' do
+        auth.extra.raw_info['groups'] = 'Laser Users, Trainers'
+        user = described_class.from_omniauth(auth)
+        expect(user.directory_groups).to eq(['Laser Users', 'Trainers'])
+      end
+
+      it 'replaces a previous snapshot when a later login omits groups' do
+        existing = create(:user, :with_oauth, email: 'oauth_user@example.com', uid: '12345', directory_groups: ['Old Group'])
+        described_class.from_omniauth(auth)
+        expect(existing.reload.directory_groups).to eq([])
+      end
+
       it 'does NOT set can_create_events for other truthy values' do
         auth_truthy = OmniAuth::AuthHash.new(
           provider: 'authentik',
@@ -289,6 +312,12 @@ RSpec.describe User, type: :model do
         user = described_class.from_omniauth(auth_truthy)
         expect(user.can_create_events).to be false
       end
+    end
+  end
+
+  describe 'directory_groups' do
+    it 'defaults to an empty list' do
+      expect(create(:user).directory_groups).to eq([])
     end
   end
 

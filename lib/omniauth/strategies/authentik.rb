@@ -3,6 +3,10 @@ require 'omniauth-oauth2'
 module OmniAuth
   module Strategies
     class Authentik < OmniAuth::Strategies::OAuth2
+      # `groups` is the Authentik scope that puts directory group names on the userinfo `groups` claim.
+      # LDAP is preferred when configured; this claim is the fallback snapshot stored at login.
+      DEFAULT_SCOPE = 'openid profile email member-roles groups'.freeze
+
       option :name, 'authentik'
 
       option :client_options, {
