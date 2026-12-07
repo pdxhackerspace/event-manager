@@ -33,6 +33,17 @@
     <%= f.datetime_local_field :ends_at, class: "form-control", required: true %>
   </div>
 
+  <% unless block.maintenance? %>
+    <div class="mb-3">
+      <%= f.label :show_name, "Name on the calendar", class: "form-label" %>
+      <%= f.select :show_name,
+            options_for_select([["Use my profile setting", ""], ["Show my name", "true"], ["Hide my name", "false"]], block.show_name.nil? ? "" : block.show_name.to_s),
+            {},
+            class: "form-select" %>
+      <div class="form-text">This reservation only. The profile setting applies when you leave it on the default.</div>
+    </div>
+  <% end %>
+
   <div class="mb-3">
     <%= f.label :note, class: "form-label" %>
     <%= f.text_area :note, class: "form-control", rows: 3 %>

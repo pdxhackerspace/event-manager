@@ -126,6 +126,23 @@ class IcalBuilder
     self
   end
 
+  def add_block(block, viewer:)
+    return self unless block.active?
+
+    @calendar.event do |entry|
+      entry.dtstart = self.class.utc_date_time(block.starts_at)
+      entry.dtend = self.class.utc_date_time(block.ends_at)
+      entry.dtstamp = self.class.utc_date_time(block.updated_at || Time.current)
+      entry.uid = "block-#{block.id}@#{@host}"
+      entry.summary = block.display_name_for(viewer)
+      entry.status = 'CONFIRMED'
+      note = block.note_for(viewer)
+      entry.description = note if note.present?
+    end
+
+    self
+  end
+
   def to_ical
     @calendar.publish if @publish
     @calendar.to_ical

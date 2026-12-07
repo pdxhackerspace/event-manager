@@ -41,6 +41,41 @@ RSpec.describe CalendarBlock, type: :model do
     end
   end
 
+  describe '#display_name_for' do
+    let(:calendar) { create(:resource_calendar, trainer_groups: ['Trainers']) }
+    let(:owner) { create(:user, name: 'Ada Lovelace') }
+    let(:reservation) { create(:calendar_block, resource_calendar: calendar, user: owner, note: 'Secret note') }
+
+    it 'hides the name until the member opts in' do
+      expect(reservation.display_name_for(nil)).to eq('Reserved')
+      owner.update!(show_name_on_reservations: true)
+      expect(reservation.display_name_for(nil)).to eq('Ada Lovelace')
+    end
+
+    it 'lets this reservation hide the name even when the profile shows it' do
+      owner.update!(show_name_on_reservations: true)
+      reservation.update!(show_name: false)
+      expect(reservation.display_name_for(nil)).to eq('Reserved')
+      expect(reservation.display_name_for(owner)).to eq('Ada Lovelace')
+    end
+
+    it 'shows the name and note to a trainer only' do
+      trainer = create(:user, directory_groups: ['Trainers'])
+      expect(reservation.display_name_for(trainer)).to eq('Ada Lovelace')
+      expect(reservation.note_for(trainer)).to eq('Secret note')
+      expect(reservation.note_for(nil)).to be_nil
+    end
+
+    it 'labels maintenance without a name unless the viewer trains on it' do
+      trainer = create(:user, directory_groups: ['Trainers'], name: 'Trainer Kim')
+      maintenance = create(:calendar_block, resource_calendar: calendar, user: trainer, kind: 'maintenance',
+                                            note: 'Belt is public', starts_at: reservation.ends_at, ends_at: reservation.ends_at + 1.hour)
+      expect(maintenance.display_name_for(nil)).to eq('Maintenance')
+      expect(maintenance.display_name_for(trainer)).to eq('Maintenance (Trainer Kim)')
+      expect(maintenance.note_for(nil)).to eq('Belt is public')
+    end
+  end
+
   describe 'equipment status' do
     it 'marks the calendar in use while a block is underway' do
       calendar = create(:resource_calendar)

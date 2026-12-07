@@ -28,6 +28,21 @@ RSpec.describe CalendarBlockPolicy, type: :policy do
     expect(described_class.new(create(:user), saved).update?).to be false
   end
 
+  it 'shows a reservation name to the owner, a trainer, and the public only after an opt-in' do
+    saved = create(:calendar_block, resource_calendar: calendar, user: member)
+    expect(described_class.new(member, saved).show_owner_name?).to be true
+    expect(described_class.new(trainer, saved).show_owner_name?).to be true
+    expect(described_class.new(nil, saved).show_owner_name?).to be false
+    member.update!(show_name_on_reservations: true)
+    expect(described_class.new(nil, saved).show_owner_name?).to be true
+  end
+
+  it 'shows who is doing maintenance only to a trainer' do
+    maintenance = create(:calendar_block, resource_calendar: calendar, user: trainer, kind: 'maintenance')
+    expect(described_class.new(trainer, maintenance).show_owner_name?).to be true
+    expect(described_class.new(member, maintenance).show_owner_name?).to be false
+  end
+
   it 'lets only the owner release an underway reservation' do
     saved = create(:calendar_block, resource_calendar: calendar, user: member, starts_at: 20.minutes.ago, ends_at: 40.minutes.from_now)
     expect(described_class.new(member, saved).release?).to be true

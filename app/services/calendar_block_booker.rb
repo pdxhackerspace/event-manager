@@ -29,6 +29,7 @@ class CalendarBlockBooker
   def update(block, attributes)
     assign_times(block, attributes)
     block.note = attributes[:note].to_s.strip.presence if attributes.key?(:note)
+    assign_privacy(block, attributes)
     reject_or_save(block, :update)
   end
 
@@ -77,12 +78,22 @@ class CalendarBlockBooker
     calendar.calendar_blocks.new(kind: kind, status: 'active', user: resolve_user(attributes, kind)).tap do |block|
       assign_times(block, attributes)
       block.note = attributes[:note].to_s.strip.presence
+      assign_privacy(block, attributes)
     end
   end
 
   def assign_times(block, attributes)
     block.starts_at = parse_time(attributes[:starts_at]) if attributes.key?(:starts_at)
     block.ends_at = parse_time(attributes[:ends_at]) if attributes.key?(:ends_at)
+  end
+
+  def assign_privacy(block, attributes)
+    return unless block.reservation? && attributes.key?(:show_name)
+
+    block.show_name = case attributes[:show_name].to_s
+                      when 'true', '1' then true
+                      when 'false', '0' then false
+                      end
   end
 
   def resolve_user(attributes, kind)

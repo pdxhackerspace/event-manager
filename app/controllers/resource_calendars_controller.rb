@@ -1,5 +1,5 @@
 class ResourceCalendarsController < ApplicationController
-  before_action :set_calendar, only: %i[show edit update destroy archive]
+  before_action :set_calendar, only: %i[show edit update destroy archive ical]
 
   def index
     authorize ResourceCalendar
@@ -15,6 +15,24 @@ class ResourceCalendarsController < ApplicationController
     @view = params[:view].to_s == 'list' ? 'list' : 'grid'
     @trainers = @calendar.trainer_emails
     @blocks = blocks_for_week
+
+    respond_to do |format|
+      format.html
+      format.json
+    end
+  end
+
+  def ical
+    authorize @calendar, :show?
+    builder = IcalBuilder.new(host: request.host,
+                              organization_name: @site_config&.organization_name,
+                              name: @calendar.name,
+                              publish: true)
+    feed_blocks.each { |block| builder.add_block(block, viewer: nil) }
+
+    respond_to do |format|
+      format.ics { render plain: builder.to_ical, content_type: 'text/calendar' }
+    end
   end
 
   def new
@@ -63,6 +81,14 @@ class ResourceCalendarsController < ApplicationController
 
   def set_calendar
     @calendar = ResourceCalendar.find_by!(slug: params.expect(:slug))
+  end
+
+  def feed_blocks
+    window_end = 6.months.from_now
+    @calendar.calendar_blocks.active
+             .where('starts_at < ? AND ends_at > ?', window_end, Time.current)
+             .includes(:user, :resource_calendar)
+             .order(:starts_at)
   end
 
   def blocks_for_week
