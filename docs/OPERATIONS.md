@@ -57,7 +57,15 @@ REDIS_URL=redis://redis:6379/0
 AUTHENTIK_CLIENT_ID=<your-client-id>
 AUTHENTIK_CLIENT_SECRET=<your-secret>
 AUTHENTIK_SITE_URL=https://auth.yourdomain.com
+
+# Event query API (optional). Leave both unset to disable GET /api/v1/occurrences.
+# QUERY_API_TOKEN_PUBLIC=<openssl rand -hex 32>
+# QUERY_API_TOKEN_MEMBERS=<openssl rand -hex 32>
 ```
+
+The event query is documented in [EVENT_QUERY_API_PLAN.md](EVENT_QUERY_API_PLAN.md).
+Give the caller `EVENTS_API_URL` (this site's origin) and one token as `EVENTS_API_TOKEN`.
+The members token is the one that can see members-only events and equipment.
 
 **Generate SECRET_KEY_BASE:**
 ```bash

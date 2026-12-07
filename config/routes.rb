@@ -14,6 +14,13 @@ Rails.application.routes.draw do
   # Prometheus metrics (Bearer token via METRICS_TOKEN; 404 when unset)
   get 'metrics', to: 'metrics#show'
 
+  # Read-only event query (Bearer tokens; 404 when both are unset)
+  namespace :api do
+    namespace :v1 do
+      resources :occurrences, only: :index
+    end
+  end
+
   get 'calendar/index'
   get 'event_occurrences/show'
   get 'event_occurrences/edit'
