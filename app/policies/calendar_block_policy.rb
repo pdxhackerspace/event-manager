@@ -27,6 +27,10 @@ class CalendarBlockPolicy < ApplicationPolicy
     user.present? && record.reservation? && record.active? && record.user == user && record.underway?
   end
 
+  def show_owner_name?
+    record.name_visible_to?(user)
+  end
+
   private
 
   def calendar

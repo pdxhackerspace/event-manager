@@ -6,6 +6,7 @@
 - Sign-in records the directory groups a member belongs to. When an LDAP directory is configured, membership is read from there; otherwise the groups sent at login are kept
 - Each piece of equipment has a calendar under Equipment. Admins add equipment and choose whether everyone can see it or only signed-in members
 - Members who are allowed to use a machine can reserve a time slot on it. Two bookings cannot overlap, and a reservation has to start and end on that machine's time slots
+- A reservation shows your name only to you, to trainers, and to everyone else if you opt in. Otherwise it says Reserved, and the note stays off the public calendar and its feed
 
 ## [v0.34.4] - 2026-11-22
 

@@ -129,7 +129,14 @@ RSpec.describe CalendarBlockBooker do
 
     expect(block).to be_persisted
     expect(block).to be_maintenance
-    expect(block.schedule_label).to eq('Maintenance')
+    expect(block.display_name_for(nil)).to eq('Maintenance')
+  end
+
+  it 'stores a choice to hide the name on this reservation' do
+    member.update!(show_name_on_reservations: true)
+    block = book(member, show_name: 'false')
+    expect(block.show_name).to be false
+    expect(block.display_name_for(nil)).to eq('Reserved')
   end
 
   it 'refuses maintenance from a member' do

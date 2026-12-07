@@ -63,7 +63,7 @@ class CalendarBlocksController < ApplicationController
   end
 
   def block_attributes
-    params.expect(calendar_block: %i[starts_at ends_at note kind user_email])
+    params.expect(calendar_block: %i[starts_at ends_at note kind user_email show_name])
   end
 
   def requested_kind

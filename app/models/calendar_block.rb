@@ -36,10 +36,27 @@ class CalendarBlock < ApplicationRecord
     active? && starts_at <= at && ends_at > at
   end
 
-  def schedule_label
-    return 'Maintenance' if maintenance?
+  # The only name a page, feed, or embed may show. A nil viewer is anonymous.
+  def display_name_for(viewer)
+    return maintenance_label(viewer) if maintenance?
+    return 'Reserved' unless name_visible_to?(viewer)
 
     user&.name.presence || 'Reserved'
+  end
+
+  def name_visible_to?(viewer)
+    return trainer?(viewer) if maintenance?
+    return true if owner?(viewer) || trainer?(viewer)
+
+    name_opted_in?
+  end
+
+  def note_for(viewer)
+    return if note.blank?
+    return note if maintenance?
+    return unless owner?(viewer) || trainer?(viewer)
+
+    note
   end
 
   def covers_slot?(day, minute_of_day, slot_minutes)
@@ -58,6 +75,26 @@ class CalendarBlock < ApplicationRecord
   end
 
   private
+
+  def maintenance_label(viewer)
+    return "Maintenance (#{user.name})" if name_visible_to?(viewer) && user&.name.present?
+
+    'Maintenance'
+  end
+
+  def owner?(viewer)
+    viewer.present? && user_id.present? && viewer.id == user_id
+  end
+
+  def trainer?(viewer)
+    viewer.present? && resource_calendar&.trainer?(viewer)
+  end
+
+  def name_opted_in?
+    return show_name unless show_name.nil?
+
+    user&.show_name_on_reservations? || false
+  end
 
   def ends_after_start
     return if starts_at.blank? || ends_at.blank?
