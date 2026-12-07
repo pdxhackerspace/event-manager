@@ -1,0 +1,30 @@
+<div class="text-center py-4">
+  <h1 class="mb-2"><%= @calendar.name %></h1>
+  <p><span class="badge text-bg-<%= @calendar.status_badge %>"><%= @calendar.status_label %></span></p>
+
+  <% if @calendar.out_of_service? %>
+    <h2 class="display-6 mt-4">Out of service</h2>
+    <% if @calendar.out_of_service_note.present? %>
+      <p class="lead"><%= @calendar.out_of_service_note %></p>
+    <% end %>
+  <% elsif @current_block %>
+    <h2 class="display-6 mt-4"><%= @current_block.display_name_for(nil) %></h2>
+    <p class="lead">Until <%= @current_block.ends_at.in_time_zone.strftime("%-I:%M %p") %></p>
+  <% elsif @current_event %>
+    <h2 class="display-6 mt-4">Unavailable: <%= @current_event.event.title %></h2>
+    <p class="lead">Until <%= (@current_event.occurs_at + @current_event.duration.to_i.minutes).in_time_zone.strftime("%-I:%M %p") %></p>
+  <% else %>
+    <h2 class="display-6 mt-4">Available</h2>
+  <% end %>
+
+  <h3 class="h5 mt-5 text-muted">Next</h3>
+  <% if @upcoming&.dig(:kind) == :block %>
+    <p class="mb-0"><%= @upcoming[:record].display_name_for(nil) %></p>
+    <p><%= @upcoming[:record].starts_at.in_time_zone.strftime("%a %-d, %-I:%M %p") %></p>
+  <% elsif @upcoming&.dig(:kind) == :event %>
+    <p class="mb-0">Unavailable: <%= @upcoming[:record].event.title %></p>
+    <p><%= @upcoming[:record].occurs_at.in_time_zone.strftime("%a %-d, %-I:%M %p") %></p>
+  <% else %>
+    <p>Nothing else is scheduled.</p>
+  <% end %>
+</div>

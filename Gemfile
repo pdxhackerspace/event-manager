@@ -63,6 +63,9 @@ gem "ice_cube"
 # iCal feed generation
 gem "icalendar"
 
+# QR codes for equipment pages
+gem "rqrcode"
+
 # Background job processing
 gem "sidekiq"
 gem "sidekiq-scheduler"

@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :event_journals, dependent: :nullify # Audit logs persist after user deletion
   has_many :rsvps, dependent: :nullify
   has_many :favorites, dependent: :destroy
+  has_many :calendar_blocks, dependent: :nullify
 
   validates :username, length: { maximum: 100 }, allow_blank: true
 
@@ -19,6 +20,18 @@ class User < ApplicationRecord
 
   def admin?
     role == 'admin'
+  end
+
+  def ensure_reservation_feed_token
+    return reservation_feed_token if reservation_feed_token.present?
+
+    token = SecureRandom.urlsafe_base64(24)
+    if persisted?
+      update!(reservation_feed_token: token)
+    else
+      self.reservation_feed_token = token
+    end
+    reservation_feed_token
   end
 
   def recent_no_show_count

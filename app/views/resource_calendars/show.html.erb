@@ -10,14 +10,14 @@
     <% end %>
   </div>
   <div class="d-flex gap-2">
-    <% if user_signed_in? && !@calendar.archived? && !@calendar.out_of_service? && policy(CalendarBlock.new(resource_calendar: @calendar, user: current_user, kind: "reservation")).create? %>
+    <% if !@anonymous_schedule && user_signed_in? && !@calendar.archived? && !@calendar.out_of_service? && policy(CalendarBlock.new(resource_calendar: @calendar, user: current_user, kind: "reservation")).create? %>
       <%= link_to "Reserve", new_resource_calendar_calendar_block_path(@calendar), class: "btn btn-primary" %>
     <% end %>
-    <% if user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? && !@calendar.out_of_service? %>
+    <% if !@anonymous_schedule && user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? && !@calendar.out_of_service? %>
       <%= link_to "Schedule maintenance", new_resource_calendar_calendar_block_path(@calendar, kind: "maintenance"), class: "btn btn-outline-primary" %>
     <% end %>
   </div>
-  <% if policy(@calendar).set_out_of_service? %>
+  <% if !@anonymous_schedule && policy(@calendar).set_out_of_service? %>
     <div>
       <% if @calendar.out_of_service? %>
         <%= button_to "Back in service", back_in_service_resource_calendar_path(@calendar), method: :post, class: "btn btn-outline-success" %>
@@ -29,7 +29,7 @@
       <% end %>
     </div>
   <% end %>
-  <% if policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy? %>
+  <% if !@anonymous_schedule && (policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy?) %>
     <div class="d-flex gap-2">
       <% if policy(@calendar).update? %>
         <%= link_to "Edit", edit_resource_calendar_path(@calendar), class: "btn btn-outline-primary" %>
@@ -105,13 +105,14 @@
       <% @blocks.each do |block| %>
         <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
           <div>
-            <strong><%= block.display_name_for(current_user) %></strong>
+            <strong><%= block.display_name_for(schedule_viewer) %></strong>
             <div><%= block.starts_at.in_time_zone.strftime("%a %-d %H:%M") %> – <%= block.ends_at.in_time_zone.strftime("%H:%M") %></div>
-            <% visible_note = block.note_for(current_user) %>
+            <% visible_note = block.note_for(schedule_viewer) %>
             <% if visible_note %>
               <div class="text-muted"><%= visible_note %></div>
             <% end %>
           </div>
+          <% unless @anonymous_schedule %>
           <div class="d-flex gap-2">
             <% if policy(block).update? %>
               <%= link_to "Edit", edit_resource_calendar_calendar_block_path(@calendar, block), class: "btn btn-sm btn-outline-primary" %>
@@ -123,6 +124,7 @@
               <%= button_to "Cancel", cancel_resource_calendar_calendar_block_path(@calendar, block), method: :post, class: "btn btn-sm btn-outline-danger", form_class: "d-inline", data: { turbo_confirm: "Cancel this booking?" } %>
             <% end %>
           </div>
+          <% end %>
         </li>
       <% end %>
     </ul>
@@ -157,7 +159,7 @@
               <% covering = @blocks.find { |block| block.covers_slot?(day, minute, @calendar.slot_minutes) } %>
               <td data-day="<%= day.iso8601 %>" data-minute="<%= minute %>">
                 <% if covering %>
-                  <span class="badge text-bg-<%= covering.maintenance? ? "secondary" : "primary" %>"><%= covering.display_name_for(current_user) %></span>
+                  <span class="badge text-bg-<%= covering.maintenance? ? "secondary" : "primary" %>"><%= covering.display_name_for(schedule_viewer) %></span>
                 <% end %>
                 <% @unavailable.each do |occurrence| %>
                   <% if occurrence.covers_slot?(day, minute, @calendar.slot_minutes) %>
@@ -171,6 +173,18 @@
       </tbody>
     </table>
   </div>
+<% end %>
+
+<% unless @anonymous_schedule %>
+  <p class="mt-3 d-flex flex-wrap gap-3">
+    <%= link_to "Subscribe", ical_resource_calendar_path(@calendar) %>
+    <%= link_to "Embed", embed_resource_calendar_path(@calendar) %>
+    <%= link_to "QR code", qr_resource_calendar_path(@calendar) %>
+    <%= link_to "Now", now_resource_calendar_path(@calendar) %>
+    <% if user_signed_in? %>
+      <%= link_to "Your reservations", reservation_feed_path(current_user.ensure_reservation_feed_token) %>
+    <% end %>
+  </p>
 <% end %>
 
 <% if @training.any? %>
