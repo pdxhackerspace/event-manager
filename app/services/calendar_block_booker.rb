@@ -12,6 +12,7 @@ class CalendarBlockBooker
     open_limit: 'You already have the maximum number of open reservations',
     overlap: CalendarBlock::OVERLAP_MESSAGE,
     blocked: 'That time is blocked by an event',
+    confirm: 'Confirm to cancel the reservations this maintenance replaces',
     not_underway: 'This reservation is not underway',
     last_slot: 'This reservation is already in its last slot'
   }.freeze
@@ -22,15 +23,21 @@ class CalendarBlockBooker
   end
 
   def create(attributes)
+    @confirm = confirmed?(attributes)
     block = build(attributes)
+    return MaintenanceReplacement.new(block, actor).call if MaintenanceReplacement.ready?(block, confirm: @confirm) && rejection(block, :create).nil?
+
     reject_or_save(block, :create)
   end
 
   def update(block, attributes)
+    staff_edit = staff_change?(block)
     assign_times(block, attributes)
     block.note = attributes[:note].to_s.strip.presence if attributes.key?(:note)
     assign_privacy(block, attributes)
     reject_or_save(block, :update)
+    MaintenanceReplacement.notify_staff(block) if staff_edit && block.errors.empty?
+    block
   end
 
   def cancel(block, reason: nil)
@@ -39,10 +46,12 @@ class CalendarBlockBooker
       return block
     end
 
+    staff_cancel = staff_change?(block)
     block.status = 'cancelled'
     block.cancelled_by = actor
     block.cancellation_reason = reason.to_s.strip.presence
     block.save
+    MaintenanceReplacement.notify_staff(block) if staff_cancel && block.cancelled?
     block
   end
 
@@ -127,10 +136,19 @@ class CalendarBlockBooker
       limited = limit_problem(block)
       return limited if limited
     end
-    return MESSAGES[:overlap] if block.overlapping_active.exists?
+    overlap = MaintenanceReplacement.overlap_message(block, confirm: @confirm)
+    return overlap if overlap
     return MESSAGES[:blocked] if calendar.blocking_occurrences(block.starts_at...block.ends_at).exists?
 
     nil
+  end
+
+  def staff_change?(block)
+    block.reservation? && block.user.present? && actor != block.user
+  end
+
+  def confirmed?(attributes)
+    ActiveModel::Type::Boolean.new.cast(attributes[:confirm_cancel])
   end
 
   def limit_problem(block)

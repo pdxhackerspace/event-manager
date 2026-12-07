@@ -1,4 +1,23 @@
 <%= form_with(model: [calendar, block]) do |f| %>
+  <% overlaps = local_assigns[:overlaps] %>
+  <% if overlaps&.any? %>
+    <div class="alert alert-warning">
+      <p class="mb-2">This maintenance replaces these reservations.</p>
+      <ul>
+        <% overlaps.each do |reservation| %>
+          <li>
+            <%= reservation.display_name_for(current_user) %>
+            <%= reservation.starts_at.in_time_zone.strftime("%a %-d %H:%M") %>–<%= reservation.ends_at.in_time_zone.strftime("%H:%M") %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="form-check mb-0">
+        <%= check_box_tag "calendar_block[confirm_cancel]", "1", params.dig(:calendar_block, :confirm_cancel) == "1", class: "form-check-input" %>
+        <%= label_tag "calendar_block_confirm_cancel", "Cancel these reservations and schedule maintenance", class: "form-check-label" %>
+      </div>
+    </div>
+  <% end %>
+
   <% if block.errors.any? %>
     <div class="alert alert-danger">
       <ul class="mb-0">

@@ -18,6 +18,7 @@ class CalendarBlocksController < ApplicationController
     if @block.persisted?
       redirect_to @calendar, notice: notice_for(@block)
     else
+      @overlaps = @block.overlapping_active.reservations.includes(:user) if confirm_needed?
       render :new, status: :unprocessable_content
     end
   end
@@ -63,7 +64,7 @@ class CalendarBlocksController < ApplicationController
   end
 
   def block_attributes
-    params.expect(calendar_block: %i[starts_at ends_at note kind user_email show_name])
+    params.expect(calendar_block: %i[starts_at ends_at note kind user_email show_name confirm_cancel])
   end
 
   def requested_kind
@@ -71,6 +72,10 @@ class CalendarBlocksController < ApplicationController
 
     kind = params[:kind].presence || params.dig(:calendar_block, :kind)
     kind.to_s == 'maintenance' ? 'maintenance' : 'reservation'
+  end
+
+  def confirm_needed?
+    @block.errors[:base].include?(CalendarBlockBooker::MESSAGES[:confirm])
   end
 
   def notice_for(block)

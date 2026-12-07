@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe CalendarBlockBooker do
   include ActiveSupport::Testing::TimeHelpers
 
+  before { ActiveJob::Base.queue_adapter = :test }
+
   let(:calendar) do
     create(:resource_calendar,
            user_groups: ['Members'],
@@ -144,6 +146,56 @@ RSpec.describe CalendarBlockBooker do
     block = book(member, show_name: 'false')
     expect(block.show_name).to be false
     expect(block.display_name_for(nil)).to eq('Reserved')
+  end
+
+  it 'asks for confirmation before maintenance cancels a reservation' do
+    reservation = book(member)
+    maintenance = described_class.new(calendar: calendar, actor: trainer).create(kind: 'maintenance', starts_at: start_time, ends_at: start_time + 1.hour)
+
+    expect(maintenance.errors[:base]).to include(described_class::MESSAGES[:confirm])
+    expect(reservation.reload).to be_active
+  end
+
+  it 'cancels the reservation and emails the owner when maintenance is confirmed' do
+    reservation = book(member)
+    maintenance = nil
+    expect do
+      maintenance = described_class.new(calendar: calendar, actor: trainer).create(
+        kind: 'maintenance', starts_at: start_time, ends_at: start_time + 1.hour, confirm_cancel: '1'
+      )
+    end.to have_enqueued_mail(CalendarBlockMailer, :cancelled_for_maintenance)
+
+    expect(maintenance).to be_persisted
+    expect(reservation.reload).to be_cancelled
+  end
+
+  it 'keeps the reservation when the maintenance save rolls back' do
+    reservation = book(member)
+    allow_any_instance_of(CalendarBlock).to receive(:save).and_wrap_original do |original, *args|
+      next false if original.receiver.maintenance? && original.receiver.new_record?
+
+      original.call(*args)
+    end
+    maintenance = described_class.new(calendar: calendar, actor: trainer).create(
+      kind: 'maintenance', starts_at: start_time, ends_at: start_time + 1.hour, confirm_cancel: '1'
+    )
+
+    expect(maintenance).not_to be_persisted
+    expect(reservation.reload).to be_active
+  end
+
+  it 'emails the owner when a trainer cancels' do
+    reservation = book(member)
+    expect do
+      described_class.new(calendar: calendar, actor: trainer).cancel(reservation)
+    end.to have_enqueued_mail(CalendarBlockMailer, :cancelled_by_staff)
+  end
+
+  it 'does not email when the owner cancels' do
+    reservation = book(member)
+    expect do
+      described_class.new(calendar: calendar, actor: member).cancel(reservation)
+    end.not_to have_enqueued_mail(CalendarBlockMailer, :cancelled_by_staff)
   end
 
   it 'refuses maintenance from a member' do
