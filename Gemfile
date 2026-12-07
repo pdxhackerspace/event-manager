@@ -51,6 +51,9 @@ gem "omniauth-oauth2"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "pundit"
 
+# Directory group lookup against an LDAP outpost. Sign-in stays OpenID Connect.
+gem "net-ldap"
+
 # Pagination
 gem "pagy", "~> 43.8"
 

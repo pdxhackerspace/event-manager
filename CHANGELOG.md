@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Sign-in records the directory groups a member belongs to. When an LDAP directory is configured, membership is read from there; otherwise the groups sent at login are kept
+
 ## [v0.34.4] - 2026-11-22
 
 ### Fixed
