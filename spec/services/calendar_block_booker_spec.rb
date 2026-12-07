@@ -113,6 +113,13 @@ RSpec.describe CalendarBlockBooker do
     expect(result.errors[:base]).to include(described_class::MESSAGES[:overlap])
   end
 
+  it 'refuses a reservation that overlaps a class on this machine' do
+    create(:event, resource_calendar: calendar, start_time: start_time, duration: 60, title: 'Laser class')
+    block = book(member)
+    expect(block).not_to be_persisted
+    expect(block.errors[:base]).to include(described_class::MESSAGES[:blocked])
+  end
+
   it 'refuses a time blocked by an event' do
     blocked = instance_double(ActiveRecord::Relation, exists?: true)
     allow(calendar).to receive(:blocking_occurrences).and_return(blocked)

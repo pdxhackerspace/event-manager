@@ -175,6 +175,14 @@ class EventOccurrence < ApplicationRecord # rubocop:disable Metrics/ClassLength
     location || event.location
   end
 
+  def covers_slot?(day, minute_of_day, slot_minutes)
+    return false if occurs_at.blank?
+
+    slot_start = Time.zone.local(day.year, day.month, day.day, minute_of_day / 60, minute_of_day % 60, 0)
+    finish = occurs_at + duration.to_i.minutes
+    occurs_at < slot_start + slot_minutes.minutes && finish > slot_start
+  end
+
   # The place guests should be told about. A date's own relocation wins, then a
   # series that has moved, then the location record.
   def venue_name

@@ -4,6 +4,7 @@ class ResourceCalendar < ApplicationRecord
 
   belongs_to :location, optional: true
   has_many :calendar_blocks, dependent: :destroy
+  has_many :events, dependent: :nullify
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }, length: { maximum: 200 }
   validates :slug, presence: true, uniqueness: true,
@@ -52,9 +53,28 @@ class ResourceCalendar < ApplicationRecord
     calendar_blocks.active.covering(Time.current).exists?
   end
 
-  # Event conflicts land in phase 5. Until then nothing on the event calendar blocks a reservation.
-  def blocking_occurrences(_range)
-    EventOccurrence.none
+  # Active published occurrences that make this equipment unavailable during range.
+  # A class linked to the machine always blocks. Other events block only when this
+  # calendar says its location is busy, and then only a busy or exclusive event
+  # unless every event at the location counts.
+  def blocking_occurrences(range)
+    return EventOccurrence.none unless range.respond_to?(:begin) && range.begin.present? && range.end.present?
+
+    scope = EventOccurrence.active.joins(:event).merge(Event.active.published)
+                           .where('event_occurrences.occurs_at < ?', range.end)
+                           .where("#{EventOccurrence::END_TIME_SQL} > ?", range.begin)
+                           .includes(:event)
+                           .order(:occurs_at)
+    scope.where(blocking_sql, *blocking_binds)
+  end
+
+  def upcoming_training(limit: 8)
+    EventOccurrence.active.joins(:event).merge(Event.active.published)
+                   .where(events: { resource_calendar_id: id })
+                   .where("#{EventOccurrence::END_TIME_SQL} > ?", Time.current)
+                   .includes(:event)
+                   .order(:occurs_at)
+                   .limit(limit)
   end
 
   def status_label
@@ -120,6 +140,25 @@ class ResourceCalendar < ApplicationRecord
   end
 
   private
+
+  def blocking_sql
+    clauses = ['events.resource_calendar_id = ?']
+    clauses << location_blocking_sql if location_id.present? && location_blocking != 'none'
+    clauses.join(' OR ')
+  end
+
+  def blocking_binds
+    binds = [id]
+    binds << location_id if location_id.present? && location_blocking != 'none'
+    binds
+  end
+
+  def location_blocking_sql
+    match = 'COALESCE(event_occurrences.location_id, events.location_id) = ?'
+    return match if location_blocking == 'all'
+
+    "#{match} AND (events.busy = TRUE OR events.exclusive_status = 'approved')"
+  end
 
   def prepare_calendar
     self.name = name.to_s.strip

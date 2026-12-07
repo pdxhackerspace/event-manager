@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -195,6 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
     t.bigint "exclusive_requested_by_id"
     t.bigint "exclusive_reviewed_by_id"
     t.boolean "allow_host_contact", default: false, null: false
+    t.bigint "resource_calendar_id"
     t.index ["deleted_at"], name: "index_events_on_deleted_at"
     t.index ["description"], name: "index_events_on_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["exclusive_requested_by_id"], name: "index_events_on_exclusive_requested_by_id"
@@ -205,6 +206,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
     t.index ["location_id"], name: "index_events_on_location_id"
     t.index ["open_to"], name: "index_events_on_open_to"
     t.index ["recurrence_type"], name: "index_events_on_recurrence_type"
+    t.index ["resource_calendar_id"], name: "index_events_on_resource_calendar_id"
     t.index ["slug"], name: "index_events_on_slug", unique: true
     t.index ["start_time"], name: "index_events_on_start_time"
     t.index ["status", "start_time"], name: "index_events_on_status_and_start_time"
@@ -451,6 +453,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
   add_foreign_key "event_occurrences", "events"
   add_foreign_key "event_occurrences", "locations"
   add_foreign_key "events", "locations"
+  add_foreign_key "events", "resource_calendars", on_delete: :nullify
   add_foreign_key "events", "users"
   add_foreign_key "events", "users", column: "exclusive_requested_by_id", on_delete: :nullify
   add_foreign_key "events", "users", column: "exclusive_reviewed_by_id", on_delete: :nullify

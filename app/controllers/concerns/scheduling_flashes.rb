@@ -19,6 +19,10 @@ module SchedulingFlashes
   def assign_scheduling_flashes(result)
     assign_flash(:busy_conflict, SchedulingCopy::CAUTION_INTRO, result.cautions)
     assign_flash(:nearby, SchedulingCopy::NEARBY_INTRO, result.nearby)
+    cautions = EquipmentReservationCaution.for_event(@event, viewer: current_user)
+    return if cautions.empty?
+
+    flash[:equipment_reservation] = EquipmentReservationCaution.flash_html(view_context, cautions)
   end
 
   def assign_flash(key, intro, conflicts)
