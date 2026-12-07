@@ -3,6 +3,7 @@ class ResourceCalendar < ApplicationRecord
   LOCATION_BLOCKINGS = %w[none busy_only all].freeze
 
   belongs_to :location, optional: true
+  has_many :calendar_blocks, dependent: :destroy
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }, length: { maximum: 200 }
   validates :slug, presence: true, uniqueness: true,
@@ -47,9 +48,13 @@ class ResourceCalendar < ApplicationRecord
     out_of_service_since.present?
   end
 
-  # A reservation covering the current time will report in use once blocks exist.
   def in_use?
-    false
+    calendar_blocks.active.covering(Time.current).exists?
+  end
+
+  # Event conflicts land in phase 5. Until then nothing on the event calendar blocks a reservation.
+  def blocking_occurrences(_range)
+    EventOccurrence.none
   end
 
   def status_label
