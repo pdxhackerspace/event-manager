@@ -1,0 +1,89 @@
+<%= form_with(model: calendar, class: "needs-validation") do |f| %>
+  <% if calendar.errors.any? %>
+    <div class="alert alert-danger">
+      <h2 class="h5"><%= pluralize(calendar.errors.count, "error") %> prohibited this equipment from being saved</h2>
+      <ul class="mb-0">
+        <% calendar.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :slug, "Address", class: "form-label" %>
+    <%= f.text_field :slug, class: "form-control", placeholder: "leave blank to build from the name" %>
+    <div class="form-text">Used in the URL, for example /equipment/laser-cutter.</div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :group_name, "Group", class: "form-label" %>
+    <%= f.text_field :group_name, class: "form-control", placeholder: "3D Printers" %>
+    <div class="form-text">Identical machines share a group on the equipment list.</div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, class: "form-label" %>
+    <%= f.text_area :description, class: "form-control", rows: 3 %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :location_id, "Location", class: "form-label" %>
+    <%= f.collection_select :location_id, Location.alphabetical, :id, :name, { include_blank: "No location" }, class: "form-select" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :location_blocking, "Blocked by events at this location", class: "form-label" %>
+    <%= f.select :location_blocking, [["No", "none"], ["Busy and exclusive events", "busy_only"], ["Every event", "all"]], {}, class: "form-select" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :visibility, class: "form-label" %>
+    <%= f.select :visibility, [["Public", "public"], ["Signed-in members", "members"]], {}, class: "form-select" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :user_groups, "Groups that may reserve", class: "form-label" %>
+    <%= f.text_field :user_groups, value: calendar.user_groups_text, class: "form-control", placeholder: "Members, Laser Users" %>
+    <div class="form-text">Comma-separated directory group names. Leave blank if only trainers reserve.</div>
+  </div>
+
+  <div class="mb-3 form-check">
+    <%= f.check_box :require_all_user_groups, class: "form-check-input" %>
+    <%= f.label :require_all_user_groups, "Require every listed group, not just one", class: "form-check-label" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :trainer_groups, "Trainer groups", class: "form-label" %>
+    <%= f.text_field :trainer_groups, value: calendar.trainer_groups_text, class: "form-control", placeholder: "Laser Trainers" %>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3 mb-3">
+      <%= f.label :slot_minutes, "Slot minutes", class: "form-label" %>
+      <%= f.number_field :slot_minutes, class: "form-control", min: 1, required: true %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :max_duration_minutes, "Max minutes", class: "form-label" %>
+      <%= f.number_field :max_duration_minutes, class: "form-control", min: 1 %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :max_advance_days, "Max days ahead", class: "form-label" %>
+      <%= f.number_field :max_advance_days, class: "form-control", min: 1 %>
+    </div>
+    <div class="col-md-3 mb-3">
+      <%= f.label :max_open_reservations, "Max open reservations", class: "form-label" %>
+      <%= f.number_field :max_open_reservations, class: "form-control", min: 1 %>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", calendar.persisted? ? resource_calendar_path(calendar) : resource_calendars_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

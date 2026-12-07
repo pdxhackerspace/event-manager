@@ -108,6 +108,9 @@
               <%= link_to "Calendar", calendar_path, class: "nav-link" %>
             </li>
             <li class="nav-item">
+              <%= link_to "Equipment", resource_calendars_path, class: "nav-link" %>
+            </li>
+            <li class="nav-item">
               <%= link_to "Location", location_info_path, class: "nav-link" %>
             </li>
             <% if can_create_events? %>
@@ -134,6 +137,9 @@
               </li>
               <li class="nav-item">
                 <%= link_to "Journal", event_journals_path, class: "nav-link" %>
+              </li>
+              <li class="nav-item">
+                <%= link_to "New equipment", new_resource_calendar_path, class: "nav-link" %>
               </li>
               <li class="nav-item">
                 <%= link_to "Site Config", edit_site_config_path, class: "nav-link" %>

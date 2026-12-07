@@ -139,6 +139,13 @@ Rails.application.routes.draw do
   # Site-wide public iCal feed
   get 'calendar.ics', to: 'calendar#ical', as: 'calendar_ical'
 
+  # Equipment calendars (reservations). Not part of the unified /calendar.
+  resources :resource_calendars, path: 'equipment', param: :slug do
+    member do
+      post :archive
+    end
+  end
+
   # Calendar view
   get 'calendar', to: 'calendar#index', as: 'calendar'
   get 'calendar/embed', to: 'calendar#embed', as: 'calendar_embed'

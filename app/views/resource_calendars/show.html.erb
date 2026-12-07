@@ -1,0 +1,105 @@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div>
+    <h1 class="mb-1"><%= @calendar.name %></h1>
+    <% if @calendar.group_name.present? %>
+      <p class="text-muted mb-1"><%= @calendar.group_name %></p>
+    <% end %>
+    <span class="badge text-bg-<%= @calendar.status_badge %>"><%= @calendar.status_label %></span>
+    <% if @calendar.members_only? %>
+      <span class="badge text-bg-secondary">Members</span>
+    <% end %>
+  </div>
+  <% if policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy? %>
+    <div class="d-flex gap-2">
+      <% if policy(@calendar).update? %>
+        <%= link_to "Edit", edit_resource_calendar_path(@calendar), class: "btn btn-outline-primary" %>
+      <% end %>
+      <% if policy(@calendar).archive? %>
+        <%= button_to "Archive", archive_resource_calendar_path(@calendar), method: :post, class: "btn btn-outline-secondary", form_class: "d-inline", data: { turbo_confirm: "Archive this equipment? It stays readable and can no longer be changed." } %>
+      <% end %>
+      <% if policy(@calendar).destroy? %>
+        <%= button_to "Delete", resource_calendar_path(@calendar), method: :delete, class: "btn btn-outline-danger", form_class: "d-inline", data: { turbo_confirm: "Delete this equipment?" } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if @calendar.out_of_service? && @calendar.out_of_service_note.present? %>
+  <div class="alert alert-danger"><%= @calendar.out_of_service_note %></div>
+<% end %>
+
+<% if @calendar.description.present? %>
+  <p><%= simple_format(@calendar.description) %></p>
+<% end %>
+
+<ul class="list-unstyled">
+  <% if @calendar.location %>
+    <li><strong>Location:</strong> <%= @calendar.location.name %></li>
+  <% end %>
+  <li><strong>Slot:</strong> <%= pluralize(@calendar.slot_minutes, "minute") %></li>
+  <% if @calendar.max_duration_minutes %>
+    <li><strong>Longest reservation:</strong> <%= pluralize(@calendar.max_duration_minutes, "minute") %></li>
+  <% end %>
+  <% if @calendar.max_advance_days %>
+    <li><strong>Book ahead:</strong> <%= pluralize(@calendar.max_advance_days, "day") %></li>
+  <% end %>
+  <% if @calendar.max_open_reservations %>
+    <li><strong>Open reservations per person:</strong> <%= @calendar.max_open_reservations %></li>
+  <% end %>
+</ul>
+
+<% if @trainers %>
+  <h2 class="h5">Trainers</h2>
+  <% if @trainers.any? %>
+    <ul>
+      <% @trainers.each do |email| %>
+        <li><%= email %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-muted">No trainers are listed in the directory.</p>
+  <% end %>
+<% end %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Calendar display">
+    <%= link_to "Week", resource_calendar_path(@calendar, week: @week_start, view: "grid"), class: "btn btn-outline-primary #{'active' if @view == 'grid'}" %>
+    <%= link_to "List", resource_calendar_path(@calendar, week: @week_start, view: "list"), class: "btn btn-outline-primary #{'active' if @view == 'list'}" %>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to "Previous week", resource_calendar_path(@calendar, week: @week_start - 7, view: @view), class: "btn btn-sm btn-outline-secondary" %>
+    <span><%= @week_start.strftime("%b %-d") %> – <%= (@week_start + 6).strftime("%b %-d, %Y") %></span>
+    <%= link_to "Next week", resource_calendar_path(@calendar, week: @week_start + 7, view: @view), class: "btn btn-sm btn-outline-secondary" %>
+  </div>
+</div>
+
+<p class="text-muted">Nothing is scheduled this week.</p>
+
+<% if @view == "list" %>
+  <p>No reservations or maintenance in this week.</p>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <% @days.each do |day| %>
+            <th scope="col"><%= day.strftime("%a %-d") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @calendar.slot_count.times do |index| %>
+          <tr>
+            <th scope="row"><%= @calendar.slot_label(index) %></th>
+            <% @days.each do |day| %>
+              <td data-day="<%= day.iso8601 %>" data-minute="<%= index * @calendar.slot_minutes %>"></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<p class="mt-3"><%= link_to "All equipment", resource_calendars_path %></p>
