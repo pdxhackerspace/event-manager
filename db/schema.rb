@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -268,6 +268,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.index ["posted_at"], name: "index_reminder_postings_on_posted_at"
   end
 
+  create_table "resource_calendars", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.string "group_name"
+    t.bigint "location_id"
+    t.string "location_blocking", default: "none", null: false
+    t.string "user_groups", default: [], null: false, array: true
+    t.string "trainer_groups", default: [], null: false, array: true
+    t.boolean "require_all_user_groups", default: false, null: false
+    t.string "visibility", default: "public", null: false
+    t.integer "slot_minutes", default: 30, null: false
+    t.integer "max_duration_minutes"
+    t.integer "max_advance_days"
+    t.integer "max_open_reservations"
+    t.datetime "out_of_service_since"
+    t.text "out_of_service_note"
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_name"], name: "index_resource_calendars_on_group_name"
+    t.index ["location_id"], name: "index_resource_calendars_on_location_id"
+    t.index ["name"], name: "index_resource_calendars_on_name", unique: true
+    t.index ["slug"], name: "index_resource_calendars_on_slug", unique: true
+    t.index ["visibility", "archived_at"], name: "index_resource_calendars_on_visibility_and_archived_at"
+    t.check_constraint "visibility IN ('public', 'members')", name: "resource_calendars_visibility_check"
+    t.check_constraint "location_blocking IN ('none', 'busy_only', 'all')", name: "resource_calendars_location_blocking_check"
+    t.check_constraint "slot_minutes > 0 AND (max_duration_minutes IS NULL OR max_duration_minutes > 0) AND (max_advance_days IS NULL OR max_advance_days > 0) AND (max_open_reservations IS NULL OR max_open_reservations > 0)", name: "resource_calendars_limits_check"
+  end
+
   create_table "rsvps", force: :cascade do |t|
     t.bigint "event_occurrence_id", null: false
     t.bigint "user_id"
@@ -407,6 +437,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   add_foreign_key "reminder_postings", "event_occurrences"
   add_foreign_key "reminder_postings", "events"
   add_foreign_key "reminder_postings", "users", column: "deleted_by_id"
+  add_foreign_key "resource_calendars", "locations", on_delete: :nullify
   add_foreign_key "rsvps", "event_occurrences"
   add_foreign_key "rsvps", "users"
   add_foreign_key "rsvps", "users", column: "cancelled_by_id", on_delete: :nullify
