@@ -1,5 +1,5 @@
 class ResourceCalendarsController < ApplicationController
-  before_action :set_calendar, only: %i[show edit update destroy archive ical]
+  before_action :set_calendar, only: %i[show edit update destroy archive ical out_of_service back_in_service]
 
   def index
     authorize ResourceCalendar
@@ -79,10 +79,34 @@ class ResourceCalendarsController < ApplicationController
     redirect_to resource_calendars_path, notice: 'Equipment was archived.'
   end
 
+  def out_of_service
+    authorize @calendar, :set_out_of_service?
+    @calendar.update!(out_of_service_since: Time.current, out_of_service_note: params[:out_of_service_note].to_s.strip.presence)
+    notify_out_of_service
+    redirect_to @calendar, notice: 'This equipment is out of service. Existing reservations are kept.'
+  end
+
+  def back_in_service
+    authorize @calendar, :set_out_of_service?
+    @calendar.update!(out_of_service_since: nil, out_of_service_note: nil)
+    redirect_to @calendar, notice: 'This equipment is back in service.'
+  end
+
   private
 
   def set_calendar
     @calendar = ResourceCalendar.find_by!(slug: params.expect(:slug))
+  end
+
+  def notify_out_of_service
+    window = Time.current...(7.days.from_now)
+    @calendar.calendar_blocks.active.reservations
+             .where('starts_at < ? AND ends_at > ?', window.end, window.begin)
+             .includes(:user).find_each do |reservation|
+      next if reservation.user&.email.blank?
+
+      CalendarBlockMailer.out_of_service(reservation).deliver_later
+    end
   end
 
   def feed_blocks

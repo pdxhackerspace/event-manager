@@ -1,0 +1,8 @@
+<%= @intro %>
+
+<%= @calendar.name %>
+<%= @when %>
+<% if @calendar.out_of_service_note.present? %>
+
+<%= @calendar.out_of_service_note %>
+<% end %>

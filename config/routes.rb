@@ -143,6 +143,8 @@ Rails.application.routes.draw do
   resources :resource_calendars, path: 'equipment', param: :slug do
     member do
       post :archive
+      post :out_of_service
+      post :back_in_service
       get :ical, defaults: { format: 'ics' }
     end
     resources :calendar_blocks, path: 'blocks', except: %i[index show] do

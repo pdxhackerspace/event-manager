@@ -13,10 +13,22 @@
     <% if user_signed_in? && !@calendar.archived? && !@calendar.out_of_service? && policy(CalendarBlock.new(resource_calendar: @calendar, user: current_user, kind: "reservation")).create? %>
       <%= link_to "Reserve", new_resource_calendar_calendar_block_path(@calendar), class: "btn btn-primary" %>
     <% end %>
-    <% if user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? %>
+    <% if user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? && !@calendar.out_of_service? %>
       <%= link_to "Schedule maintenance", new_resource_calendar_calendar_block_path(@calendar, kind: "maintenance"), class: "btn btn-outline-primary" %>
     <% end %>
   </div>
+  <% if policy(@calendar).set_out_of_service? %>
+    <div>
+      <% if @calendar.out_of_service? %>
+        <%= button_to "Back in service", back_in_service_resource_calendar_path(@calendar), method: :post, class: "btn btn-outline-success" %>
+      <% else %>
+        <%= form_with url: out_of_service_resource_calendar_path(@calendar), method: :post, class: "d-flex gap-2" do %>
+          <%= text_field_tag :out_of_service_note, nil, class: "form-control", placeholder: "Why it is out of service" %>
+          <%= submit_tag "Out of service", class: "btn btn-outline-danger" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
   <% if policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy? %>
     <div class="d-flex gap-2">
       <% if policy(@calendar).update? %>
