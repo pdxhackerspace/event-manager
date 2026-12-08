@@ -39,7 +39,7 @@ class SlackService
 
     def post_occurrence_reminder(occurrence, message, reminder_type: nil)
       image_url = banner_url_for(occurrence)
-      result = post_message(message, image_url: image_url, image_alt: occurrence.event.title)
+      result = post_message(message, image_url: image_url, image_alt: occurrence.title)
 
       # Record the posting if successful
       record_posting(occurrence, message, reminder_type) if result[:success]

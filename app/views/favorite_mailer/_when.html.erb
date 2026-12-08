@@ -6,7 +6,7 @@
     <% end %>
   </p>
   <% if occurrence.banner.attached? %>
-    <p><%= image_tag rails_blob_url(occurrence.banner), alt: event.title, style: "max-width: 480px; height: auto;" %></p>
+    <p><%= image_tag rails_blob_url(occurrence.banner), alt: occurrence.title, style: "max-width: 480px; height: auto;" %></p>
   <% end %>
   <% if occurrence.description.present? %>
     <p><%= truncate(strip_tags(occurrence.description), length: 500) %></p>

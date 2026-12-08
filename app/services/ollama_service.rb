@@ -69,17 +69,17 @@ class OllamaService
 
     # Generate a short reminder for an occurrence (for Bluesky)
     def generate_short_reminder(occurrence, days_ahead)
-      generate_short_reminder_for_event(occurrence.event, days_ahead, occurrence.description)
+      generate_short_reminder_for_event(occurrence.event, days_ahead, occurrence.description, title: occurrence.title)
     end
 
     # Generate a long reminder for an occurrence (for Slack/Instagram)
     def generate_long_reminder(occurrence, days_ahead)
-      generate_long_reminder_for_event(occurrence.event, days_ahead, occurrence.description)
+      generate_long_reminder_for_event(occurrence.event, days_ahead, occurrence.description, title: occurrence.title)
     end
 
     # Generate a short reminder for an event (for Bluesky)
     # Uses {{when}} as a placeholder for the date/time
-    def generate_short_reminder_for_event(event, days_ahead, description = nil)
+    def generate_short_reminder_for_event(event, days_ahead, description = nil, title: nil)
       return nil unless configured?
 
       site_config = SiteConfig.current
@@ -87,7 +87,7 @@ class OllamaService
       description ||= event.description
 
       prompt_template = site_config.ai_reminder_prompt_with_default
-      base_prompt = build_base_prompt(prompt_template, event, description)
+      base_prompt = build_base_prompt(prompt_template, event, description, title)
 
       full_prompt = build_short_prompt(base_prompt, max_length, days_ahead)
       clean_ai_response(generate(full_prompt))
@@ -95,7 +95,7 @@ class OllamaService
 
     # Generate a long reminder for an event (for Slack/Instagram)
     # Uses {{when}} as a placeholder for the date/time
-    def generate_long_reminder_for_event(event, days_ahead, description = nil)
+    def generate_long_reminder_for_event(event, days_ahead, description = nil, title: nil)
       return nil unless configured?
 
       site_config = SiteConfig.current
@@ -103,7 +103,7 @@ class OllamaService
       description ||= event.description
 
       prompt_template = site_config.ai_reminder_prompt_with_default
-      base_prompt = build_base_prompt(prompt_template, event, description)
+      base_prompt = build_base_prompt(prompt_template, event, description, title)
 
       full_prompt = build_long_prompt(base_prompt, max_length, days_ahead)
       clean_ai_response(generate(full_prompt))
@@ -158,9 +158,9 @@ class OllamaService
       PROMPT
     end
 
-    def build_base_prompt(prompt_template, event, description)
+    def build_base_prompt(prompt_template, event, description, title)
       prompt_template
-        .gsub(/\{\{\s*event_title\s*\}\}/i, event.title)
+        .gsub(/\{\{\s*event_title\s*\}\}/i, title.presence || event.title)
         .gsub(/\{\{\s*event_description\s*\}\}/i, description.to_s)
     end
 

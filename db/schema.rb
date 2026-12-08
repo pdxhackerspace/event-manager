@@ -113,6 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.datetime "created_at", null: false
     t.text "custom_description"
     t.boolean "custom_event_image", default: false, null: false
+    t.string "custom_title"
     t.datetime "deleted_at"
     t.integer "duration_override"
     t.bigint "event_id", null: false

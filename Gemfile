@@ -16,7 +16,7 @@ gem "sprockets-rails"
 gem "pg", "~> 1.7"
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem "jsbundling-rails"
@@ -71,7 +71,7 @@ gem "sidekiq"
 gem "sidekiq-scheduler"
 
 # Redis for Sidekiq
-gem "redis", "~> 6.0"
+gem "redis", "~> 6.1"
 
 # connection_pool for Sidekiq
 gem "connection_pool"

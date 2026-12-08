@@ -5,6 +5,7 @@ class FavoriteMailer < ApplicationMailer
 
   def reminder(user, favorite, occurrence, kind:)
     @kind = kind
+    @title = occurrence.title
     attach_occurrences_calendar([occurrence])
     prepare(user, favorite, occurrence.event, occurrence, subject_for_reminder(occurrence, kind))
   end
@@ -14,9 +15,10 @@ class FavoriteMailer < ApplicationMailer
     @change_sentence = schedule_change_sentence(kind)
     assign_change_details(details)
     target = calendar_occurrence(occurrence, kind)
+    @title = occurrence.title
     @previous_start ||= occurrence.occurs_at if kind == 'postponed' && target
     attach_occurrences_calendar([target]) if target && (kind == 'postponed' || CALENDAR_KINDS.include?(kind))
-    prepare(user, favorite, occurrence.event, target || occurrence, schedule_subject(occurrence.event, kind))
+    prepare(user, favorite, occurrence.event, target || occurrence, schedule_subject(@title, kind))
   end
 
   def series_changed(user, favorite, event, kind, details = {})
@@ -46,8 +48,9 @@ class FavoriteMailer < ApplicationMailer
   end
 
   def new_date(user, favorite, occurrence)
+    @title = occurrence.title
     attach_occurrences_calendar([occurrence])
-    prepare(user, favorite, occurrence.event, occurrence, "A new date was added for #{occurrence.event.title}")
+    prepare(user, favorite, occurrence.event, occurrence, "A new date was added for #{@title}")
   end
 
   private
@@ -70,6 +73,7 @@ class FavoriteMailer < ApplicationMailer
     @user = user
     @favorite = favorite
     @event = event
+    @title ||= event.title
     @occurrence = occurrence
     @site_config = SiteConfig.current
     @test_mode = EmailTestMode.test_mode?
@@ -87,16 +91,16 @@ class FavoriteMailer < ApplicationMailer
 
   def subject_for_reminder(occurrence, kind)
     when_label = kind == '7d' ? 'next week' : 'tomorrow'
-    "Reminder: #{occurrence.event.title} is #{when_label}"
+    "Reminder: #{occurrence.title} is #{when_label}"
   end
 
-  def schedule_subject(event, kind)
+  def schedule_subject(title, kind)
     case kind
-    when 'cancelled' then "#{event.title} has been cancelled"
-    when 'postponed' then "#{event.title} has been postponed"
-    when 'relocated', 'venue' then "#{event.title} has a new location"
-    when 'reactivated', 'resumed' then "#{event.title} is back on"
-    else "#{event.title} has a new time"
+    when 'cancelled' then "#{title} has been cancelled"
+    when 'postponed' then "#{title} has been postponed"
+    when 'relocated', 'venue' then "#{title} has a new location"
+    when 'reactivated', 'resumed' then "#{title} is back on"
+    else "#{title} has a new time"
     end
   end
 

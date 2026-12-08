@@ -11,7 +11,7 @@ class EventJsonLdBuilder
     {
       '@context': 'https://schema.org',
       '@type': 'Event',
-      name: @event.title,
+      name: @occurrence ? @occurrence.title : @event.title,
       description: @event.description&.truncate(500),
       startDate: start_time.iso8601,
       endDate: (start_time + @event.duration.minutes).iso8601,

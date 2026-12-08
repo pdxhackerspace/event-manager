@@ -39,7 +39,7 @@
           <% @my_rsvps.each do |rsvp| %>
             <li class="list-group-item d-flex justify-content-between">
               <span>
-                <%= link_to rsvp.event_occurrence.event.title, event_occurrence_path(rsvp.event_occurrence) %>
+                <%= link_to rsvp.event_occurrence.title, event_occurrence_path(rsvp.event_occurrence) %>
                 <span class="text-muted"><%= rsvp.event_occurrence.occurs_at.strftime('%b %d, %Y %I:%M %p') %></span>
               </span>
               <%= link_to rsvp.status.titleize, manage_rsvp_path(rsvp.manage_token), class: 'btn btn-sm btn-outline-primary' %>
@@ -60,7 +60,7 @@
             <% @favorite_upcoming.each do |occurrence, source| %>
               <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <span>
-                  <%= link_to occurrence.event.title, event_occurrence_path(occurrence) %>
+                  <%= link_to occurrence.title, event_occurrence_path(occurrence) %>
                   <span class="text-muted"><%= occurrence.occurs_at.strftime('%a, %b %d, %Y %I:%M %p') %></span>
                   <span class="badge text-bg-light"><%= source == :event ? "Following event" : "Following this date" %></span>
                   <% if @favorite_rsvp_ids.include?(occurrence.id) %>
@@ -255,7 +255,7 @@
                   %>
                   <tr class="<%= 'table-warning' if is_today %> <%= 'table-light' if is_tomorrow %>">
                     <td>
-                      <%= link_to occurrence.event.title, event_path(occurrence.event), class: "fw-semibold text-decoration-none" %>
+                      <%= link_to occurrence.title, event_path(occurrence.event), class: "fw-semibold text-decoration-none" %>
                       <% if occurrence.event.rsvp_enabled? %>
                         <span class="badge bg-primary ms-1"><%= @rsvp_counts[occurrence.id].to_i %> RSVPs</span>
                       <% end %>
@@ -323,7 +323,7 @@
                       <% end %>
                     </td>
                     <td class="text-end">
-                      <div class="btn-group" role="group" aria-label="Actions for <%= occurrence.event.title %> on <%= occurrence.occurs_at.strftime('%b %d') %>">
+                      <div class="btn-group" role="group" aria-label="Actions for <%= occurrence.title %> on <%= occurrence.occurs_at.strftime('%b %d') %>">
                         <%= link_to edit_event_occurrence_path(occurrence), class: "btn btn-outline-primary btn-sm", title: "Edit occurrence" do %>
                           <i class="bi bi-pencil" aria-hidden="true"></i>
                           <span class="d-none d-xl-inline">Edit</span>
@@ -393,7 +393,7 @@
             </div>
             <div class="modal-body">
               <p class="mb-3">
-                Postponing <strong><%= occurrence.event.title %></strong> scheduled for
+                Postponing <strong><%= occurrence.title %></strong> scheduled for
                 <strong><%= occurrence.occurs_at.strftime('%A, %B %d, %Y at %I:%M %p') %></strong>.
               </p>
               <p class="text-muted small mb-3">
@@ -436,7 +436,7 @@
             </div>
             <div class="modal-body">
               <p class="mb-3">
-                Are you sure you want to cancel <strong><%= occurrence.event.title %></strong> scheduled for
+                Are you sure you want to cancel <strong><%= occurrence.title %></strong> scheduled for
                 <strong><%= occurrence.occurs_at.strftime('%A, %B %d, %Y at %I:%M %p') %></strong>?
               </p>
               <div class="alert alert-warning py-2">

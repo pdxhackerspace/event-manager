@@ -155,7 +155,7 @@ class EventOccurrencesController < ApplicationController # rubocop:disable Metri
       return
     end
 
-    Rails.logger.info "post_social_reminder: Posting for occurrence #{@occurrence.id} (#{@occurrence.event.title})"
+    Rails.logger.info "post_social_reminder: Posting for occurrence #{@occurrence.id} (#{@occurrence.title})"
     label = timing_label_for(@occurrence)
     short_parts = reminder_message_with_link(@occurrence, label, message_type: :short)
     long_parts = reminder_message_with_link(@occurrence, label, message_type: :long)
@@ -242,7 +242,7 @@ class EventOccurrencesController < ApplicationController # rubocop:disable Metri
   end
 
   def occurrence_params
-    attrs = params.expect(event_occurrence: %i[occurs_at custom_description custom_description_html duration_override status
+    attrs = params.expect(event_occurrence: %i[occurs_at custom_title custom_description custom_description_html duration_override status
                                                location_id capacity_override rsvp_disabled
                                                reminder_7d_short reminder_1d_short
                                                reminder_7d_long reminder_1d_long]).to_h.stringify_keys

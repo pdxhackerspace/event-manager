@@ -1,4 +1,4 @@
-<%= @event.title %> <%= @change_sentence %>.
+<%= @title %> <%= @change_sentence %>.
 <% if @previous_start.present? && @occurrence %>
 It was <%= @previous_start.strftime('%A, %B %d, %Y at %I:%M %p') %>.
 It is now <%= @occurrence.occurs_at.strftime('%A, %B %d, %Y at %I:%M %p') %>.

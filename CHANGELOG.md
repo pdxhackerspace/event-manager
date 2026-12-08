@@ -12,6 +12,16 @@
 - Each machine has a subscribe link, an embeddable week view, a now-and-next screen, and a QR code. Your own reservations are on a private feed linked from the equipment page
 - The activity journal records equipment and reservation changes. Each night, a future reservation is cancelled when its owner no longer has access to that machine, and they are emailed
 
+## [v0.34.6] - 2026-12-01
+
+### Changed
+- Puma, the Redis client, PostCSS, and the development and CI tools are on their latest versions
+
+## [v0.34.5] - 2026-12-01
+
+### Added
+- Hosts and admins can give a single date its own title when editing it. Leave it blank to use the event's title. The date's page, calendars, the dashboard, calendar files, the RSS feed, RSVP and reminder emails, and Slack and social reminders all show it, and people who favorited the event are told about the change
+
 ## [v0.34.4] - 2026-11-22
 
 ### Fixed

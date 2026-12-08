@@ -11,6 +11,7 @@ class HostReminderMailer < ApplicationMailer
     @user = user
     @occurrence = occurrence
     @event = occurrence.event
+    @title = occurrence.title
     @reminder_type = reminder_type
     @days_until_event = days_until_event
     @site_config = SiteConfig.current
@@ -25,6 +26,6 @@ class HostReminderMailer < ApplicationMailer
   def build_subject
     reminder_label = @reminder_type == 'slack' ? 'Slack' : 'social media'
     "[#{@site_config&.organization_name || 'EventManager'}] " \
-      "Reminder: #{@event.title} #{reminder_label} post scheduled for tomorrow"
+      "Reminder: #{@title} #{reminder_label} post scheduled for tomorrow"
   end
 end
