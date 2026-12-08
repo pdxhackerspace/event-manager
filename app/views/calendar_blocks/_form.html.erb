@@ -1,0 +1,78 @@
+<%= form_with(model: [calendar, block]) do |f| %>
+  <% overlaps = local_assigns[:overlaps] %>
+  <% if overlaps&.any? %>
+    <div class="alert alert-warning">
+      <p class="mb-2">This maintenance replaces these reservations.</p>
+      <ul>
+        <% overlaps.each do |reservation| %>
+          <li>
+            <%= reservation.display_name_for(current_user) %>
+            <%= reservation.starts_at.in_time_zone.strftime("%a %-d %H:%M") %>–<%= reservation.ends_at.in_time_zone.strftime("%H:%M") %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="form-check mb-0">
+        <%= check_box_tag "calendar_block[confirm_cancel]", "1", params.dig(:calendar_block, :confirm_cancel) == "1", class: "form-check-input" %>
+        <%= label_tag "calendar_block_confirm_cancel", "Cancel these reservations and schedule maintenance", class: "form-check-label" %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if block.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% block.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if calendar.trainer?(current_user) %>
+    <div class="mb-3">
+      <%= f.label :kind, class: "form-label" %>
+      <%= f.select :kind, [["Reservation", "reservation"], ["Maintenance", "maintenance"]], {}, class: "form-select" %>
+    </div>
+    <div class="mb-3">
+      <%= label_tag "calendar_block_user_email", "Member email", class: "form-label" %>
+      <%= email_field_tag "calendar_block[user_email]", params.dig(:calendar_block, :user_email), class: "form-control", placeholder: "Leave blank to book yourself" %>
+      <div class="form-text">Trainers can book for someone else. Maintenance is recorded under you unless you name someone.</div>
+    </div>
+  <% else %>
+    <%= f.hidden_field :kind, value: "reservation" %>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :starts_at, "Starts", class: "form-label" %>
+    <%= f.datetime_local_field :starts_at, class: "form-control", required: true %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :ends_at, "Ends", class: "form-label" %>
+    <%= f.datetime_local_field :ends_at, class: "form-control", required: true %>
+  </div>
+
+  <% unless block.maintenance? %>
+    <div class="mb-3">
+      <%= f.label :show_name, "Name on the calendar", class: "form-label" %>
+      <%= f.select :show_name,
+            options_for_select([["Use my profile setting", ""], ["Show my name", "true"], ["Hide my name", "false"]], block.show_name.nil? ? "" : block.show_name.to_s),
+            {},
+            class: "form-select" %>
+      <div class="form-text">This reservation only. The profile setting applies when you leave it on the default.</div>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :note, class: "form-label" %>
+    <%= f.text_area :note, class: "form-control", rows: 3 %>
+    <div class="form-text">
+      <%= block.maintenance? ? "Maintenance notes are shown on the calendar." : "Reservation notes are only shown to you and to trainers." %>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", resource_calendar_path(calendar), class: "btn btn-secondary" %>
+  </div>
+<% end %>

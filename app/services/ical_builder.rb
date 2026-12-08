@@ -126,6 +126,39 @@ class IcalBuilder
     self
   end
 
+  def add_block(block, viewer:, summary: nil)
+    return self unless block.active?
+
+    @calendar.event do |entry|
+      entry.dtstart = self.class.utc_date_time(block.starts_at)
+      entry.dtend = self.class.utc_date_time(block.ends_at)
+      entry.dtstamp = self.class.utc_date_time(block.updated_at || Time.current)
+      entry.uid = "block-#{block.id}@#{@host}"
+      entry.summary = summary.presence || block.display_name_for(viewer)
+      entry.status = 'CONFIRMED'
+      note = block.note_for(viewer)
+      entry.description = note if note.present?
+    end
+
+    self
+  end
+
+  def add_unavailable(occurrence)
+    return self if occurrence.occurs_at.blank?
+
+    finish = occurrence.occurs_at + occurrence.duration.to_i.minutes
+    @calendar.event do |entry|
+      entry.dtstart = self.class.utc_date_time(occurrence.occurs_at)
+      entry.dtend = self.class.utc_date_time(finish)
+      entry.dtstamp = self.class.utc_date_time(occurrence.updated_at || Time.current)
+      entry.uid = "unavailable-#{occurrence.id}@#{@host}"
+      entry.summary = "Unavailable: #{occurrence.event.title}"
+      entry.status = 'CONFIRMED'
+    end
+
+    self
+  end
+
   def to_ical
     @calendar.publish if @publish
     @calendar.to_ical

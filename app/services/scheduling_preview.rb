@@ -22,7 +22,7 @@ class SchedulingPreview
     preview = occurrence.event.occurrences.build(occurs_at: starts_at, status: 'active')
     override = @params.dig(:event_occurrence, :duration_override).presence
     preview.duration_override = override if override
-    [occurrence, ScheduleConflictChecker.for_occurrence(preview)]
+    [occurrence, ScheduleConflictChecker.for_occurrence(preview), preview]
   end
 
   def self.event_for(params, user:)
@@ -40,7 +40,7 @@ class SchedulingPreview
   def event_attributes
     return {} if @params[:event].blank?
 
-    @params.expect(event: %i[start_time duration recurrence_type busy conflict_buffer_minutes])
+    @params.expect(event: %i[start_time duration recurrence_type busy conflict_buffer_minutes location_id resource_calendar_id])
   end
 
   def apply_recurrence(event)

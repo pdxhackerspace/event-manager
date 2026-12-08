@@ -65,7 +65,7 @@
           </div>
         </div>
 
-        <div class="mb-0">
+        <div class="mb-3">
           <%= f.label :location_id, "Location", class: "form-label" %>
           <%= f.collection_select :location_id, Location.alphabetical, :id, :name,
               { prompt: "No specific location", include_blank: true },
@@ -74,6 +74,17 @@
             <i class="bi bi-geo-alt"></i> Where this event typically happens
           </small>
         </div>
+
+        <% equipment = equipment_form_choices(event) %>
+        <% if equipment.any? %>
+          <div class="mb-0">
+            <%= f.label :resource_calendar_id, "Equipment", class: "form-label" %>
+            <%= f.collection_select :resource_calendar_id, equipment, :id, :name,
+                { include_blank: "None" },
+                class: "form-select" %>
+            <small class="form-text text-muted">Training on this machine blocks reservations while the class is running.</small>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>

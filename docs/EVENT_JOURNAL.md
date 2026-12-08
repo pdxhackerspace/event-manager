@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Event Journal provides a complete audit trail of all changes made to events and their occurrences. Every modification is logged with:
+The Event Journal provides a complete audit trail of all changes made to events and their occurrences. Equipment and reservation changes are recorded in the same admin log. See [Equipment calendars](EQUIPMENT_CALENDARS.md). Every modification is logged with:
 - **Who** made the change (user)
 - **What** changed (full text for descriptions, before/after values)
 - **When** it happened (timestamp)

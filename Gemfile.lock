@@ -105,6 +105,7 @@ GEM
       xpath (~> 3.2)
     childprocess (5.1.0)
       logger (~> 1.5)
+    chunky_png (1.4.0)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.3)
     crass (1.0.8)
@@ -213,6 +214,9 @@ GEM
     net-imap (0.6.8)
       date
       net-protocol
+    net-ldap (0.21.0)
+      base64
+      ostruct
     net-pop (0.1.2)
       net-protocol
     net-protocol (0.4.0)
@@ -251,6 +255,7 @@ GEM
       actionpack (>= 4.2)
       omniauth (~> 2.0)
     orm_adapter (0.5.0)
+    ostruct (0.6.3)
     pagy (43.8.8)
       json
       uri
@@ -345,6 +350,10 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
     rexml (3.4.4)
+    rqrcode (3.2.0)
+      chunky_png (~> 1.0)
+      rqrcode_core (~> 2.0)
+    rqrcode_core (2.1.0)
     rspec-core (3.13.7)
       rspec-support (~> 3.13.0)
     rspec-expectations (3.13.6)
@@ -490,6 +499,7 @@ DEPENDENCIES
   json (< 3)
   letter_opener_web (~> 3.0)
   mini_magick
+  net-ldap
   omniauth
   omniauth-oauth2
   omniauth-rails_csrf_protection (~> 2.0)
@@ -501,6 +511,7 @@ DEPENDENCIES
   rack-attack
   rails (~> 8.1.4, >= 8.1.4.1)
   redis (~> 6.1)
+  rqrcode
   rspec-rails (~> 8.1)
   rubocop
   rubocop-rails

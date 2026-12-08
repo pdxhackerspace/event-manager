@@ -48,6 +48,10 @@
     cron: '45 4 * * *'  # Daily at 4:45 AM
     class: FavoriteCleanupJob
     description: "Delete old favorite change records and reminder logs"
+  reservation_access_audit:
+    cron: '0 5 * * *'  # Daily at 5 AM
+    class: ReservationAccessAuditJob
+    description: "Cancel future equipment reservations when the member no longer has access"
   refresh_social_credentials:
     cron: '0 3 * * *'  # Daily at 3 AM
     class: RefreshSocialCredentialsJob

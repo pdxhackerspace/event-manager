@@ -22,6 +22,21 @@
     </div>
   <% end %>
 
+  <% if local_assigns[:reservations]&.any? %>
+    <div class="alert alert-warning" role="status">
+      <h3 class="alert-heading h6"><i class="bi bi-tools" aria-hidden="true"></i> Equipment is reserved</h3>
+      <p class="mb-1">You can still save. These reservations stay on the calendar.</p>
+      <ul class="mb-0">
+        <% reservations.each do |caution| %>
+          <li>
+            <%= caution.sentence %>
+            <%= link_to "View the equipment", resource_calendar_path(caution.block.resource_calendar), class: "alert-link" %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <% if result&.nearby&.any? %>
     <div class="alert alert-secondary" role="status">
       <h3 class="alert-heading h6"><i class="bi bi-calendar2-week" aria-hidden="true"></i> Nearby events</h3>

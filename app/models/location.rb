@@ -1,6 +1,7 @@
 class Location < ApplicationRecord
   has_many :events, dependent: :nullify
   has_many :event_occurrences, dependent: :nullify
+  has_many :resource_calendars, dependent: :nullify
 
   validates :name, presence: true, uniqueness: true
   validates :name, length: { maximum: 100 }

@@ -1,0 +1,202 @@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div>
+    <h1 class="mb-1"><%= @calendar.name %></h1>
+    <% if @calendar.group_name.present? %>
+      <p class="text-muted mb-1"><%= @calendar.group_name %></p>
+    <% end %>
+    <span class="badge text-bg-<%= @calendar.status_badge %>"><%= @calendar.status_label %></span>
+    <% if @calendar.members_only? %>
+      <span class="badge text-bg-secondary">Members</span>
+    <% end %>
+  </div>
+  <div class="d-flex gap-2">
+    <% if !@anonymous_schedule && user_signed_in? && !@calendar.archived? && !@calendar.out_of_service? && policy(CalendarBlock.new(resource_calendar: @calendar, user: current_user, kind: "reservation")).create? %>
+      <%= link_to "Reserve", new_resource_calendar_calendar_block_path(@calendar), class: "btn btn-primary" %>
+    <% end %>
+    <% if !@anonymous_schedule && user_signed_in? && @calendar.trainer?(current_user) && !@calendar.archived? && !@calendar.out_of_service? %>
+      <%= link_to "Schedule maintenance", new_resource_calendar_calendar_block_path(@calendar, kind: "maintenance"), class: "btn btn-outline-primary" %>
+    <% end %>
+  </div>
+  <% if !@anonymous_schedule && policy(@calendar).set_out_of_service? %>
+    <div>
+      <% if @calendar.out_of_service? %>
+        <%= button_to "Back in service", back_in_service_resource_calendar_path(@calendar), method: :post, class: "btn btn-outline-success" %>
+      <% else %>
+        <%= form_with url: out_of_service_resource_calendar_path(@calendar), method: :post, class: "d-flex gap-2" do %>
+          <%= text_field_tag :out_of_service_note, nil, class: "form-control", placeholder: "Why it is out of service" %>
+          <%= submit_tag "Out of service", class: "btn btn-outline-danger" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if !@anonymous_schedule && (policy(@calendar).update? || policy(@calendar).archive? || policy(@calendar).destroy?) %>
+    <div class="d-flex gap-2">
+      <% if policy(@calendar).update? %>
+        <%= link_to "Edit", edit_resource_calendar_path(@calendar), class: "btn btn-outline-primary" %>
+      <% end %>
+      <% if policy(@calendar).archive? %>
+        <%= button_to "Archive", archive_resource_calendar_path(@calendar), method: :post, class: "btn btn-outline-secondary", form_class: "d-inline", data: { turbo_confirm: "Archive this equipment? It stays readable and can no longer be changed." } %>
+      <% end %>
+      <% if policy(@calendar).destroy? %>
+        <%= button_to "Delete", resource_calendar_path(@calendar), method: :delete, class: "btn btn-outline-danger", form_class: "d-inline", data: { turbo_confirm: "Delete this equipment?" } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if @calendar.out_of_service? && @calendar.out_of_service_note.present? %>
+  <div class="alert alert-danger"><%= @calendar.out_of_service_note %></div>
+<% end %>
+
+<% if @calendar.description.present? %>
+  <p><%= simple_format(@calendar.description) %></p>
+<% end %>
+
+<ul class="list-unstyled">
+  <% if @calendar.location %>
+    <li><strong>Location:</strong> <%= @calendar.location.name %></li>
+  <% end %>
+  <li><strong>Slot:</strong> <%= pluralize(@calendar.slot_minutes, "minute") %></li>
+  <% if @calendar.max_duration_minutes %>
+    <li><strong>Longest reservation:</strong> <%= pluralize(@calendar.max_duration_minutes, "minute") %></li>
+  <% end %>
+  <% if @calendar.max_advance_days %>
+    <li><strong>Book ahead:</strong> <%= pluralize(@calendar.max_advance_days, "day") %></li>
+  <% end %>
+  <% if @calendar.max_open_reservations %>
+    <li><strong>Open reservations per person:</strong> <%= @calendar.max_open_reservations %></li>
+  <% end %>
+</ul>
+
+<% if @trainers %>
+  <h2 class="h5">Trainers</h2>
+  <% if @trainers.any? %>
+    <ul>
+      <% @trainers.each do |email| %>
+        <li><%= email %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-muted">No trainers are listed in the directory.</p>
+  <% end %>
+<% end %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Calendar display">
+    <%= link_to "Week", resource_calendar_path(@calendar, week: @week_start, view: "grid"), class: "btn btn-outline-primary #{'active' if @view == 'grid'}" %>
+    <%= link_to "List", resource_calendar_path(@calendar, week: @week_start, view: "list"), class: "btn btn-outline-primary #{'active' if @view == 'list'}" %>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to "Previous week", resource_calendar_path(@calendar, week: @week_start - 7, view: @view), class: "btn btn-sm btn-outline-secondary" %>
+    <span><%= @week_start.strftime("%b %-d") %> – <%= (@week_start + 6).strftime("%b %-d, %Y") %></span>
+    <%= link_to "Next week", resource_calendar_path(@calendar, week: @week_start + 7, view: @view), class: "btn btn-sm btn-outline-secondary" %>
+  </div>
+</div>
+
+<% if @blocks.empty? && @unavailable.empty? %>
+  <p class="text-muted">Nothing is scheduled this week.</p>
+<% end %>
+
+<% if @view == "list" %>
+  <% if @blocks.empty? %>
+    <p>No reservations or maintenance in this week.</p>
+  <% else %>
+    <ul class="list-group">
+      <% @blocks.each do |block| %>
+        <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <strong><%= block.display_name_for(schedule_viewer) %></strong>
+            <div><%= block.starts_at.in_time_zone.strftime("%a %-d %H:%M") %> – <%= block.ends_at.in_time_zone.strftime("%H:%M") %></div>
+            <% visible_note = block.note_for(schedule_viewer) %>
+            <% if visible_note %>
+              <div class="text-muted"><%= visible_note %></div>
+            <% end %>
+          </div>
+          <% unless @anonymous_schedule %>
+          <div class="d-flex gap-2">
+            <% if policy(block).update? %>
+              <%= link_to "Edit", edit_resource_calendar_calendar_block_path(@calendar, block), class: "btn btn-sm btn-outline-primary" %>
+            <% end %>
+            <% if policy(block).release? %>
+              <%= button_to "Release", release_resource_calendar_calendar_block_path(@calendar, block), method: :post, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
+            <% end %>
+            <% if policy(block).cancel? %>
+              <%= button_to "Cancel", cancel_resource_calendar_calendar_block_path(@calendar, block), method: :post, class: "btn btn-sm btn-outline-danger", form_class: "d-inline", data: { turbo_confirm: "Cancel this booking?" } %>
+            <% end %>
+          </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if @unavailable.any? %>
+    <ul class="list-group mt-3">
+      <% @unavailable.each do |occurrence| %>
+        <li class="list-group-item">
+          <%= link_to "Unavailable: #{occurrence.event.title}", event_occurrence_path(occurrence) %>
+          <div class="text-muted"><%= occurrence.occurs_at.in_time_zone.strftime("%a %-d %H:%M") %> – <%= (occurrence.occurs_at + occurrence.duration.to_i.minutes).in_time_zone.strftime("%H:%M") %></div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <% @days.each do |day| %>
+            <th scope="col"><%= day.strftime("%a %-d") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @calendar.slot_count.times do |index| %>
+          <tr>
+            <th scope="row"><%= @calendar.slot_label(index) %></th>
+            <% @days.each do |day| %>
+              <% minute = index * @calendar.slot_minutes %>
+              <% covering = @blocks.find { |block| block.covers_slot?(day, minute, @calendar.slot_minutes) } %>
+              <td data-day="<%= day.iso8601 %>" data-minute="<%= minute %>">
+                <% if covering %>
+                  <span class="badge text-bg-<%= covering.maintenance? ? "secondary" : "primary" %>"><%= covering.display_name_for(schedule_viewer) %></span>
+                <% end %>
+                <% @unavailable.each do |occurrence| %>
+                  <% if occurrence.covers_slot?(day, minute, @calendar.slot_minutes) %>
+                    <%= link_to "Unavailable: #{occurrence.event.title}", event_occurrence_path(occurrence), class: "badge text-bg-dark text-decoration-none" %>
+                  <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<% unless @anonymous_schedule %>
+  <p class="mt-3 d-flex flex-wrap gap-3">
+    <%= link_to "Subscribe", ical_resource_calendar_path(@calendar) %>
+    <%= link_to "Embed", embed_resource_calendar_path(@calendar) %>
+    <%= link_to "QR code", qr_resource_calendar_path(@calendar) %>
+    <%= link_to "Now", now_resource_calendar_path(@calendar) %>
+    <% if user_signed_in? %>
+      <%= link_to "Your reservations", reservation_feed_path(current_user.ensure_reservation_feed_token) %>
+    <% end %>
+  </p>
+<% end %>
+
+<% if @training.any? %>
+  <h2 class="h5 mt-4">Training</h2>
+  <ul>
+    <% @training.each do |occurrence| %>
+      <li>
+        <%= link_to occurrence.event.title, event_occurrence_path(occurrence) %>
+        <span class="text-muted"><%= occurrence.occurs_at.in_time_zone.strftime("%a %-d %H:%M") %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p class="mt-3"><%= link_to "All equipment", resource_calendars_path %></p>

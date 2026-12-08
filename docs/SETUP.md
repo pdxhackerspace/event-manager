@@ -118,14 +118,39 @@ Use these test accounts:
 1. **Configure Authentik (Optional)**
    - Set up an OAuth2 provider in Authentik
    - Add environment variables (see [README.md](../README.md))
+   - Include the `groups` scope on that provider so the app can record directory groups at login
    - Restart the server
 
-2. **Customize the Application**
+2. **Directory groups for equipment access (Optional)**
+
+   Equipment calendars decide who may reserve, and who is a trainer, from directory group names. Sign-in stays OpenID Connect. Group lookup uses LDAP when `LDAP_HOST` is set, and otherwise uses the `groups` claim stored on the user at login.
+
+   The directory is expected to be Authentik's LDAP outpost. Admins type the group's `cn` (for example `Laser Users`) into an equipment calendar. Those names must match the `cn` of each `memberOf` value.
+
+   LDAP is a read-only lookup with the bind account below. The app never binds as the member.
+
+   | Variable | Default | Purpose |
+   |---|---|---|
+   | `LDAP_HOST` | unset | Host of the LDAP directory. Unset means LDAP is off |
+   | `LDAP_PORT` | `636` | LDAP port |
+   | `LDAP_TLS` | `true` | `true` uses LDAPS (`simple_tls`). `false`, `0`, `no`, or `off` uses plain LDAP |
+   | `LDAP_BIND_DN` | unset | Bind DN for lookups. Unset uses an anonymous bind |
+   | `LDAP_BIND_PASSWORD` | unset | Password for `LDAP_BIND_DN` |
+   | `LDAP_BASE_DN` | unset | Search base. Required when LDAP is on |
+   | `LDAP_USER_FILTER` | `(mail=%{email})` | Filter that finds the signing-in user. `%{email}` is escaped |
+   | `LDAP_GROUP_ATTRIBUTE` | `memberOf` | Attribute whose values are group DNs. Each value's `cn` is the group name |
+   | `LDAP_CACHE_SECONDS` | `300` | How long a successful lookup is cached per user or group |
+
+   If a lookup fails, the app uses the last cached value when it has one, and otherwise treats the member as belonging to no groups. The request still succeeds.
+
+   Give the same variables to the web and Sidekiq services. Examples are in `docker-compose.yml`, `docker-compose.dev.yml`, and `docker-compose.test.yml`.
+
+3. **Customize the Application**
    - Update `config/database.yml` for your database settings
    - Modify styles in `app/assets/stylesheets/`
    - Add custom recurrence patterns in `app/models/event.rb`
 
-3. **Deploy to Production**
+4. **Deploy to Production**
    - See [README.md](../README.md) for deployment instructions
    - Set production environment variables
    - Configure production domain in Devise settings

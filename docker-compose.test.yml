@@ -6,6 +6,13 @@
 #   Run specific test: docker compose -f docker-compose.test.yml run --rm app bin/rspec spec/models/event_spec.rb
 #   Rails console:   docker compose -f docker-compose.test.yml run --rm app bin/rails console
 #   Cleanup:         docker compose -f docker-compose.test.yml down -v
+#
+# Directory groups (optional; leave LDAP_HOST unset in tests so lookup stays off):
+#   LDAP_HOST, LDAP_PORT (636), LDAP_TLS (true), LDAP_BIND_DN, LDAP_BIND_PASSWORD,
+#   LDAP_BASE_DN, LDAP_USER_FILTER ((mail=%{email})), LDAP_GROUP_ATTRIBUTE (memberOf),
+#   LDAP_CACHE_SECONDS (300)
+# See docs/SETUP.md. These are not passed into the test app, so a developer's .env
+# cannot point the suite at a real directory.
 
 services:
   db:

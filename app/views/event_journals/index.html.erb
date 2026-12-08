@@ -3,7 +3,7 @@
 </div>
 
 <div class="alert alert-info">
-  <i class="bi bi-info-circle"></i> This log shows all changes made to events and occurrences across the system.
+  <i class="bi bi-info-circle"></i> This log shows changes to events, occurrences, and equipment.
 </div>
 
 <% if @journals.any? %>
@@ -34,7 +34,11 @@
             <td>
               <% if journal.event %>
                 <%= link_to journal.event.title, event_path(journal.event), class: "text-decoration-none" %>
-              <% elsif journal.change_data&.dig('title') %>
+              <% elsif journal.resource_calendar %>
+                <%= link_to journal.resource_calendar.name, resource_calendar_path(journal.resource_calendar), class: "text-decoration-none" %>
+              <% elsif journal.change_data&.dig('equipment') %>
+                <span class="text-muted"><%= journal.change_data['equipment'] %> (deleted)</span>
+              <% elsif journal.change_data&.dig('title').is_a?(String) %>
                 <span class="text-muted"><%= journal.change_data['title'] %> (deleted)</span>
               <% else %>
                 <span class="text-muted">(deleted event)</span>

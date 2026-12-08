@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :event_journals, dependent: :nullify # Audit logs persist after user deletion
   has_many :rsvps, dependent: :nullify
   has_many :favorites, dependent: :destroy
+  has_many :calendar_blocks, dependent: :nullify
 
   validates :username, length: { maximum: 100 }, allow_blank: true
 
@@ -19,6 +20,18 @@ class User < ApplicationRecord
 
   def admin?
     role == 'admin'
+  end
+
+  def ensure_reservation_feed_token
+    return reservation_feed_token if reservation_feed_token.present?
+
+    token = SecureRandom.urlsafe_base64(24)
+    if persisted?
+      update!(reservation_feed_token: token)
+    else
+      self.reservation_feed_token = token
+    end
+    reservation_feed_token
   end
 
   def recent_no_show_count
@@ -40,6 +53,7 @@ class User < ApplicationRecord
     # Set role and permissions based on Authentik claims
     user.role = determine_role_from_auth(auth)
     user.can_create_events = determine_can_create_events_from_auth(auth, user.role)
+    user.directory_groups = directory_groups_from_auth(auth)
 
     # Set password for new users
     user.password = Devise.friendly_token[0, 20] if user.new_record?
@@ -47,7 +61,8 @@ class User < ApplicationRecord
     user.save!
     Rsvp.link_guest_rsvps!(user)
 
-    Rails.logger.info "User #{user.email} logged in with role: #{user.role}, can_create_events: #{user.can_create_events}"
+    Rails.logger.info "User #{user.email} logged in with role: #{user.role}, can_create_events: #{user.can_create_events}, " \
+                      "directory_groups: #{user.directory_groups.size}"
 
     user
   end
@@ -83,5 +98,16 @@ class User < ApplicationRecord
                       "(type: #{is_event_host_claim.class}), can_create_events: #{can_create}"
 
     can_create
+  end
+
+  def self.directory_groups_from_auth(auth)
+    raw_info = auth&.extra&.raw_info
+    raw = raw_info&.[]('groups')
+    values = case raw
+             when Array then raw
+             when String then raw.split(',')
+             else []
+             end
+    values.filter_map { |value| value.to_s.strip.presence }.uniq
   end
 end

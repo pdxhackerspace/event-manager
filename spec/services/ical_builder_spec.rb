@@ -365,6 +365,24 @@ RSpec.describe IcalBuilder do
       expect(property(ical, 'METHOD')).to be_nil
     end
 
+    it 'names a reservation for an anonymous viewer and leaves the note out' do
+      owner = create(:user, name: 'Ada Lovelace', email: 'ada-secret@example.com')
+      reservation = create(:calendar_block, user: owner, note: 'Project night secret', starts_at: summer_local, ends_at: summer_local + 1.hour)
+      document = builder.add_block(reservation, viewer: nil).to_ical
+
+      expect(value_of(document, 'SUMMARY')).to eq('Reserved')
+      expect(value_of(document, 'UID')).to eq("block-#{reservation.id}@events.example.org")
+      expect(document).not_to include('Project night secret')
+      expect(document).not_to include('ada-secret@example.com')
+    end
+
+    it 'skips a cancelled reservation' do
+      reservation = create(:calendar_block, status: 'cancelled', starts_at: summer_local, ends_at: summer_local + 1.hour)
+      document = builder.add_block(reservation, viewer: nil).to_ical
+
+      expect(document).not_to include('BEGIN:VEVENT')
+    end
+
     it 'produces a well formed document with no occurrences' do
       document = described_class.new(host: 'events.example.org').to_ical
 

@@ -1,4 +1,5 @@
 class EventsController < ApplicationController
+  include EquipmentEventForm
   include SchedulingFlashes
 
   before_action :authenticate_user!, except: %i[index show embed]
@@ -145,8 +146,18 @@ class EventsController < ApplicationController
   end
 
   def conflict_check
-    @result = scheduling_preview_result
-    render partial: 'events/conflict_notice', locals: { result: @result }
+    preview = SchedulingPreview.new(params, user: current_user)
+    if params[:occurrence_id].present?
+      occurrence, @result, preview_occurrence = preview.occurrence_result
+      authorize occurrence.event, :update?
+      @reservations = EquipmentReservationCaution.for_occurrence(preview_occurrence, viewer: current_user)
+    else
+      event = preview.event
+      authorize event, params[:event_id].present? ? :update? : :create?
+      @result = ScheduleConflictChecker.for_event(event)
+      @reservations = EquipmentReservationCaution.for_event(event, viewer: current_user)
+    end
+    render partial: 'events/conflict_notice', locals: { result: @result, reservations: @reservations }
   end
 
   def generate_ai_reminder
@@ -218,31 +229,19 @@ class EventsController < ApplicationController
     EventJournal.log_event_change(@event, current_user, 'images_added', { 'count' => count })
   end
 
-  def scheduling_preview_result
-    preview = SchedulingPreview.new(params, user: current_user)
-    if params[:occurrence_id].present?
-      occurrence, result = preview.occurrence_result
-      authorize occurrence.event, :update?
-      result
-    else
-      event = preview.event
-      authorize event, params[:event_id].present? ? :update? : :create?
-      ScheduleConflictChecker.for_event(event)
-    end
-  end
-
   def event_params
     attrs = params.expect(event: %i[title description description_html start_time duration
                                     recurrence_type status visibility open_to
                                     more_info_url max_occurrences
                                     image_selection_mode fixed_event_image_id
-                                    location_id requires_mask busy conflict_buffer_minutes request_exclusive
+                                    location_id resource_calendar_id requires_mask busy conflict_buffer_minutes request_exclusive
                                     draft slack_announce social_reminders
                                     rsvp_enabled capacity waitlist_enabled waitlist_mode rsvp_closes_minutes_before
                                     allow_host_contact
                                     reminder_7d_short reminder_1d_short reminder_7d_long reminder_1d_long
                                     sign_feed permanently_cancelled default_to_cancelled
                                     permanently_relocated relocated_to]).to_h.stringify_keys
+    attrs = filter_equipment_param(attrs)
     EventDescription.assign_pair(
       attrs,
       html_key: 'description_html',

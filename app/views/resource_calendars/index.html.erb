@@ -1,0 +1,38 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Equipment</h1>
+  <% if policy(ResourceCalendar).create? %>
+    <%= link_to "Add equipment", new_resource_calendar_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<% if @groups.any? %>
+  <% @groups.each do |group_name, calendars| %>
+    <h2 class="h4 mt-4"><%= group_name %></h2>
+    <div class="row g-3">
+      <% calendars.each do |calendar| %>
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h5 card-title mb-1">
+                  <%= link_to calendar.name, calendar, class: "text-decoration-none" %>
+                </h3>
+                <span class="badge text-bg-<%= calendar.status_badge %>"><%= calendar.status_label %></span>
+              </div>
+              <% if calendar.location %>
+                <p class="text-muted mb-1"><%= calendar.location.name %></p>
+              <% end %>
+              <% if calendar.description.present? %>
+                <p class="card-text"><%= truncate(calendar.description, length: 140) %></p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <div class="alert alert-info">
+    No equipment is listed yet.
+  </div>
+<% end %>

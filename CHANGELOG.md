@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+- Sign-in records the directory groups a member belongs to. When an LDAP directory is configured, membership is read from there; otherwise the groups sent at login are kept
+- Each piece of equipment has a calendar under Equipment. Admins add equipment and choose whether everyone can see it or only signed-in members
+- Members who are allowed to use a machine can reserve a time slot on it. Two bookings cannot overlap, and a reservation has to start and end on that machine's time slots
+- A reservation shows your name only to you, to trainers, and to everyone else if you opt in. Otherwise it says Reserved, and the note stays off the public calendar and its feed
+- A class can be tied to a machine, and that time shows as unavailable. A busy event can also block every machine at its location. Saving an event still goes through when someone already reserved the machine; the form only warns you
+- Trainers can schedule maintenance over existing reservations after confirming they will be cancelled, and can mark a machine out of service. Those reservations stay on the calendar, and the people who booked are emailed
+- Each machine has a subscribe link, an embeddable week view, a now-and-next screen, and a QR code. Your own reservations are on a private feed linked from the equipment page
+- The activity journal records equipment and reservation changes. Each night, a future reservation is cancelled when its owner no longer has access to that machine, and they are emailed
+
 ## [v0.34.6] - 2026-12-01
 
 ### Changed

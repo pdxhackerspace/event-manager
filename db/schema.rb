@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
 
@@ -43,6 +44,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "calendar_blocks", force: :cascade do |t|
+    t.bigint "resource_calendar_id", null: false
+    t.bigint "user_id"
+    t.string "kind", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "status", default: "active", null: false
+    t.text "note"
+    t.boolean "show_name"
+    t.bigint "cancelled_by_id"
+    t.text "cancellation_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cancelled_by_id"], name: "index_calendar_blocks_on_cancelled_by_id"
+    t.index ["resource_calendar_id", "user_id", "status"], name: "index_calendar_blocks_on_calendar_user_and_status"
+    t.index ["resource_calendar_id"], name: "index_calendar_blocks_on_resource_calendar_id"
+    t.index ["user_id"], name: "index_calendar_blocks_on_user_id"
+    t.check_constraint "ends_at > starts_at", name: "calendar_blocks_ends_after_start"
+    t.check_constraint "kind::text = ANY (ARRAY['reservation'::character varying, 'maintenance'::character varying]::text[])", name: "calendar_blocks_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'cancelled'::character varying]::text[])", name: "calendar_blocks_status_check"
+    t.exclusion_constraint "resource_calendar_id WITH =, tsrange(starts_at, ends_at) WITH &&", where: "(status)::text = 'active'::text", using: :gist, name: "calendar_blocks_no_overlap"
+  end
+
   create_table "event_hosts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "event_id", null: false
@@ -68,15 +92,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.string "action", null: false
     t.jsonb "change_data", default: {}
     t.datetime "created_at", null: false
-    t.bigint "event_id", null: false
+    t.bigint "event_id"
     t.bigint "occurrence_id"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.bigint "resource_calendar_id"
+    t.bigint "calendar_block_id"
     t.index ["action"], name: "index_event_journals_on_action"
+    t.index ["calendar_block_id"], name: "index_event_journals_on_calendar_block_id"
     t.index ["created_at"], name: "index_event_journals_on_created_at"
     t.index ["event_id", "created_at"], name: "index_event_journals_on_event_id_and_created_at"
     t.index ["event_id"], name: "index_event_journals_on_event_id"
     t.index ["occurrence_id"], name: "index_event_journals_on_occurrence_id"
+    t.index ["resource_calendar_id"], name: "index_event_journals_on_resource_calendar_id"
     t.index ["user_id"], name: "index_event_journals_on_user_id"
   end
 
@@ -172,6 +200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.bigint "exclusive_requested_by_id"
     t.bigint "exclusive_reviewed_by_id"
     t.boolean "allow_host_contact", default: false, null: false
+    t.bigint "resource_calendar_id"
     t.index ["deleted_at"], name: "index_events_on_deleted_at"
     t.index ["description"], name: "index_events_on_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["exclusive_requested_by_id"], name: "index_events_on_exclusive_requested_by_id"
@@ -182,6 +211,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["location_id"], name: "index_events_on_location_id"
     t.index ["open_to"], name: "index_events_on_open_to"
     t.index ["recurrence_type"], name: "index_events_on_recurrence_type"
+    t.index ["resource_calendar_id"], name: "index_events_on_resource_calendar_id"
     t.index ["slug"], name: "index_events_on_slug", unique: true
     t.index ["start_time"], name: "index_events_on_start_time"
     t.index ["status", "start_time"], name: "index_events_on_status_and_start_time"
@@ -267,6 +297,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["event_occurrence_id"], name: "index_reminder_postings_on_event_occurrence_id"
     t.index ["platform"], name: "index_reminder_postings_on_platform"
     t.index ["posted_at"], name: "index_reminder_postings_on_posted_at"
+  end
+
+  create_table "resource_calendars", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.string "group_name"
+    t.bigint "location_id"
+    t.string "location_blocking", default: "none", null: false
+    t.string "user_groups", default: [], null: false, array: true
+    t.string "trainer_groups", default: [], null: false, array: true
+    t.boolean "require_all_user_groups", default: false, null: false
+    t.string "visibility", default: "public", null: false
+    t.integer "slot_minutes", default: 30, null: false
+    t.integer "max_duration_minutes"
+    t.integer "max_advance_days"
+    t.integer "max_open_reservations"
+    t.datetime "out_of_service_since"
+    t.text "out_of_service_note"
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_name"], name: "index_resource_calendars_on_group_name"
+    t.index ["location_id"], name: "index_resource_calendars_on_location_id"
+    t.index ["name"], name: "index_resource_calendars_on_name", unique: true
+    t.index ["slug"], name: "index_resource_calendars_on_slug", unique: true
+    t.index ["visibility", "archived_at"], name: "index_resource_calendars_on_visibility_and_archived_at"
+    t.check_constraint "visibility IN ('public', 'members')", name: "resource_calendars_visibility_check"
+    t.check_constraint "location_blocking IN ('none', 'busy_only', 'all')", name: "resource_calendars_location_blocking_check"
+    t.check_constraint "slot_minutes > 0 AND (max_duration_minutes IS NULL OR max_duration_minutes > 0) AND (max_advance_days IS NULL OR max_advance_days > 0) AND (max_open_reservations IS NULL OR max_open_reservations > 0)", name: "resource_calendars_limits_check"
   end
 
   create_table "rsvps", force: :cascade do |t|
@@ -372,8 +432,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "updated_at", null: false
     t.string "username"
     t.boolean "favorite_emails_enabled", default: true, null: false
+    t.string "directory_groups", default: [], null: false, array: true
+    t.boolean "show_name_on_reservations", default: false, null: false
+    t.string "reservation_feed_token"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true, where: "((provider IS NOT NULL) AND (uid IS NOT NULL))"
+    t.index ["reservation_feed_token"], name: "index_users_on_reservation_feed_token", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["role"], name: "index_users_on_role"
     t.index ["username"], name: "index_users_on_username"
@@ -382,17 +446,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "calendar_blocks", "resource_calendars"
+  add_foreign_key "calendar_blocks", "users", column: "cancelled_by_id", on_delete: :nullify
+  add_foreign_key "calendar_blocks", "users", on_delete: :nullify
   add_foreign_key "event_hosts", "events"
   add_foreign_key "event_hosts", "users"
   add_foreign_key "event_images", "events"
   add_foreign_key "event_journals", "event_occurrences", column: "occurrence_id", on_delete: :nullify
   add_foreign_key "event_journals", "events"
+  add_foreign_key "event_journals", "resource_calendars", on_delete: :nullify
   add_foreign_key "event_journals", "users"
   add_foreign_key "event_occurrences", "event_images"
   add_foreign_key "event_occurrences", "event_occurrences", column: "postponed_to_id", on_delete: :nullify
   add_foreign_key "event_occurrences", "events"
   add_foreign_key "event_occurrences", "locations"
   add_foreign_key "events", "locations"
+  add_foreign_key "events", "resource_calendars", on_delete: :nullify
   add_foreign_key "events", "users"
   add_foreign_key "events", "users", column: "exclusive_requested_by_id", on_delete: :nullify
   add_foreign_key "events", "users", column: "exclusive_reviewed_by_id", on_delete: :nullify
@@ -407,6 +476,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "reminder_postings", "event_occurrences"
   add_foreign_key "reminder_postings", "events"
   add_foreign_key "reminder_postings", "users", column: "deleted_by_id"
+  add_foreign_key "resource_calendars", "locations", on_delete: :nullify
   add_foreign_key "rsvps", "event_occurrences"
   add_foreign_key "rsvps", "users"
   add_foreign_key "rsvps", "users", column: "cancelled_by_id", on_delete: :nullify
