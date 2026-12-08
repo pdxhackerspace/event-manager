@@ -68,6 +68,15 @@ RSpec.describe 'Metrics', type: :request do
       expect(response.body).to match(/^event_manager_users\{role="user"\} 1$/)
     end
 
+    it 'includes the event query request counter' do
+      allow(QueryApiMetrics).to receive(:snapshot).and_return('members' => '3', 'public' => '1')
+
+      get '/metrics', headers: auth
+
+      expect(response.body).to include('event_manager_query_api_requests_total{audience="public"} 1')
+      expect(response.body).to include('event_manager_query_api_requests_total{audience="members"} 3')
+    end
+
     it 'includes build, sidekiq and job metrics' do
       get '/metrics', headers: auth
       body = response.body

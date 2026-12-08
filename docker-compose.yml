@@ -57,6 +57,8 @@ services:
       LDAP_USER_FILTER: ${LDAP_USER_FILTER:-(mail=%{email})}
       LDAP_GROUP_ATTRIBUTE: ${LDAP_GROUP_ATTRIBUTE:-memberOf}
       LDAP_CACHE_SECONDS: ${LDAP_CACHE_SECONDS:-300}
+      QUERY_API_TOKEN_PUBLIC: ${QUERY_API_TOKEN_PUBLIC:-}
+      QUERY_API_TOKEN_MEMBERS: ${QUERY_API_TOKEN_MEMBERS:-}
     volumes:
       # In production, don't mount source code as volume
       # Only mount persistent storage

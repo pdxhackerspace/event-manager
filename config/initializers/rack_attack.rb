@@ -112,6 +112,12 @@ module Rack
       client_ip(req) unless unthrottled_path?(req.path)
     end
 
+    # The event query API is a single caller's tool. A tighter cap sits on top
+    # of req/ip so a leaked token cannot page through the database unchecked.
+    throttle('api/ip', limit: 60, period: 1.minute) do |req|
+      client_ip(req) if req.path.start_with?('/api/')
+    end
+
     ### Blocklist ###
 
     # Block requests with suspicious patterns (basic protection)

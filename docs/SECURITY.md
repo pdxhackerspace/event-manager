@@ -508,6 +508,8 @@ Two things about that file matter operationally:
   page issues dozens of image requests, and counting them exhausted the budget
   and returned 429s that render as missing images. See
   [docs/IMAGE_DELIVERY.md](IMAGE_DELIVERY.md).
+- **`/api/` is also limited to 60 requests a minute per visitor** (`api/ip`),
+  on top of the general limit. That covers the event query API.
 - **Throttles key on `Rack::Attack.client_ip`, not `Rack::Request#ip`.** Behind
   Cloudflare and a reverse proxy, `X-Forwarded-For` arrives as
   `<visitor>, <cloudflare edge>` and Rack returns the rightmost entry, so every

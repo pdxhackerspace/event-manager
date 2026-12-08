@@ -68,6 +68,8 @@ services:
       LDAP_USER_FILTER: ${LDAP_USER_FILTER:-(mail=%{email})}
       LDAP_GROUP_ATTRIBUTE: ${LDAP_GROUP_ATTRIBUTE:-memberOf}
       LDAP_CACHE_SECONDS: ${LDAP_CACHE_SECONDS:-300}
+      QUERY_API_TOKEN_PUBLIC: ${QUERY_API_TOKEN_PUBLIC:-}
+      QUERY_API_TOKEN_MEMBERS: ${QUERY_API_TOKEN_MEMBERS:-}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/health/liveness || exit 1"]
       interval: 10s

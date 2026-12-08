@@ -51,6 +51,13 @@ class CalendarBlock < ApplicationRecord
     name_opted_in?
   end
 
+  # Name an anonymous caller may repeat. Blank unless this booking opted in.
+  def shared_name
+    return unless name_opted_in?
+
+    user&.name.presence
+  end
+
   def note_for(viewer)
     return if note.blank?
     return note if maintenance?

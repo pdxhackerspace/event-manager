@@ -48,6 +48,16 @@ class PrometheusMetrics
     metric('event_manager_process_start_time_seconds', 'Start time of this web process (unix time).', 'gauge') do
       sample('event_manager_process_start_time_seconds', PROCESS_START)
     end
+    query_api_requests
+  end
+
+  def query_api_requests
+    counts = QueryApiMetrics.snapshot
+    metric('event_manager_query_api_requests_total', 'Authenticated event query API requests.', 'counter') do
+      %w[public members].each do |audience|
+        sample('event_manager_query_api_requests_total', counts[audience].to_i, audience: audience)
+      end
+    end
   end
 
   def collect_database

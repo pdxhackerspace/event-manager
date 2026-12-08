@@ -53,7 +53,16 @@ All names are prefixed `event_manager_`.
 | Sidekiq servers | `sidekiq_server_concurrency`, `sidekiq_server_busy`, `sidekiq_server_start_time_seconds` (labels `hostname`, `pid`) |
 | Failures by type | `sidekiq_retry_jobs_by_class{job_class}`, `sidekiq_dead_jobs_by_class{job_class}`, `sidekiq_scheduled_jobs_by_class{job_class}` |
 | Job history | `job_executions_total{job_class}`, `job_failures_total{job_class}`, `job_last_run_timestamp_seconds{job_class}`, `job_duration_seconds` histogram (`_bucket{job_class,le}`, `_sum`, `_count`) |
+| Query API | `query_api_requests_total{audience}` (`public`, `members`) |
 | Health | `collector_up{collector}` (`app`, `database`, `sidekiq`, `jobs`): `0` means that collector failed (e.g. Redis down); the rest of the scrape still succeeds |
+
+### Event query API
+
+`event_manager_query_api_requests_total` counts authenticated `GET /api/v1/occurrences`
+requests, labeled `public` or `members`. The counter lives in the Redis hash
+`event_manager:query_api_requests`, so every web process shares it and a restart
+does not reset it. Both labels are always present; they stay at 0 until that
+token is used. A rejected token is not counted.
 
 ### Job history
 
