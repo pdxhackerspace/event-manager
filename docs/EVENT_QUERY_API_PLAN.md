@@ -61,7 +61,7 @@ Events have no category column. This endpoint uses the models the equipment work
 
 Dates are read in the app timezone (`TZ`, `America/Los_Angeles`). With `start` and `end` both set, `direction` only sets the order. A bad parameter is 400 `{"error":"..."}` naming that parameter. No match is an empty list, not an error.
 
-`q` is split on whitespace. A word may be in the event title, the event description, the occurrence's custom description, the equipment name, or a maintenance note. `ILIKE` uses the existing title and description trigram indexes. Rows whose title contains every word sort first within the same start time. Time order is otherwise kept.
+`q` is split on whitespace. A word may be in the event title, a date's own title, the event description, the occurrence's custom description, the equipment name, or a maintenance note. A date with its own title is returned under that title. `ILIKE` uses the existing title and description trigram indexes. Rows whose title contains every word sort first within the same start time. Time order is otherwise kept.
 
 ## Response
 

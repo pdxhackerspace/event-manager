@@ -148,6 +148,14 @@ RSpec.describe 'GET /api/v1/occurrences', type: :request do
       expect(titles_of(get_json(q: 'glowforge metal'))).to eq([])
     end
 
+    it 'uses a date-specific title and matches it' do
+      occurrence = create_once('Series title', Time.zone.local(2026, 12, 12, 14, 0), description: 'General')
+      occurrence.update!(custom_title: 'Holiday session')
+
+      expect(titles_of(get_json)).to eq(['Holiday session'])
+      expect(titles_of(get_json(q: 'holiday'))).to eq(['Holiday session'])
+    end
+
     it 'matches a custom description' do
       occurrence = create_once('Shop time', Time.zone.local(2026, 12, 12, 14, 0), description: 'General')
       occurrence.update!(custom_description: 'Closed-toe shoes required')

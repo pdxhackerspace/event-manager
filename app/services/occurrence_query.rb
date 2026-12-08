@@ -17,9 +17,12 @@ class OccurrenceQuery
   OCCURRENCE_WORD_SQL = <<~SQL.squish
     events.title ILIKE ?
     OR COALESCE(events.description, '') ILIKE ?
+    OR COALESCE(event_occurrences.custom_title, '') ILIKE ?
     OR COALESCE(event_occurrences.custom_description, '') ILIKE ?
     OR COALESCE(resource_calendars.name, '') ILIKE ?
   SQL
+
+  DISPLAY_TITLE_SQL = "COALESCE(NULLIF(event_occurrences.custom_title, ''), events.title)".freeze
 
   # Reservation notes stay private, so only a maintenance note is searchable.
   BLOCK_WORD_SQL = <<~SQL.squish
@@ -105,7 +108,7 @@ class OccurrenceQuery
     scope = scope.joins(occurrence_resource_join)
     @parameters.words.each do |word|
       pattern = like_pattern(word)
-      scope = scope.where(OCCURRENCE_WORD_SQL, pattern, pattern, pattern, pattern)
+      scope = scope.where(OCCURRENCE_WORD_SQL, pattern, pattern, pattern, pattern, pattern)
     end
     scope
   end
@@ -124,7 +127,7 @@ class OccurrenceQuery
     event = record.event
     kind = event.resource_calendar_id.present? ? 'training' : 'event'
     Hit.new(record: record, kind: kind, masked: masked?(event.visibility),
-            title_rank: title_rank(event.title), starts_at: record.occurs_at)
+            title_rank: title_rank(record.title), starts_at: record.occurs_at)
   end
 
   def block_hit(record)
@@ -156,7 +159,7 @@ class OccurrenceQuery
 
   def occurrence_order_sql
     time = @parameters.direction == 'past' ? 'event_occurrences.occurs_at DESC' : 'event_occurrences.occurs_at ASC'
-    [title_rank_sql('events.title'), time, 'event_occurrences.id ASC'].compact.join(', ')
+    [title_rank_sql(DISPLAY_TITLE_SQL), time, 'event_occurrences.id ASC'].compact.join(', ')
   end
 
   def block_order_sql

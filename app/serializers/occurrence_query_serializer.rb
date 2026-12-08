@@ -37,7 +37,7 @@ class OccurrenceQuerySerializer
     {
       id: occurrence.id,
       event_id: event.id,
-      title: event.title,
+      title: occurrence.title,
       kind: hit.kind,
       resource: event.resource_calendar&.slug,
       starts_at: starts.iso8601,
