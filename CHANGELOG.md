@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.35.0] - 2026-12-08
+
 ### Added
 - A read-only event query at `GET /api/v1/occurrences` for a caller that holds a public or members token. It answers which events, classes, reservations, and maintenance fall in a time window, with local times already written out. A date that has its own title is listed under that title. See docs/EVENT_QUERY_API_PLAN.md
 - Sign-in records the directory groups a member belongs to. When an LDAP directory is configured, membership is read from there; otherwise the groups sent at login are kept
@@ -12,6 +14,9 @@
 - Trainers can schedule maintenance over existing reservations after confirming they will be cancelled, and can mark a machine out of service. Those reservations stay on the calendar, and the people who booked are emailed
 - Each machine has a subscribe link, an embeddable week view, a now-and-next screen, and a QR code. Your own reservations are on a private feed linked from the equipment page
 - The activity journal records equipment and reservation changes. Each night, a future reservation is cancelled when its owner no longer has access to that machine, and they are emailed
+
+### Changed
+- Puma, Sidekiq, Rack, the calendar file library, image processing, and the websocket library are on their latest versions. The websocket update fixes two memory exhaustion vulnerabilities
 
 ## [v0.34.6] - 2026-12-01
 
