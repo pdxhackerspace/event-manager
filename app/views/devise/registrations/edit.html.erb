@@ -93,11 +93,13 @@
             <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
           </div>
 
-          <div class="mb-3">
-            <%= f.label :current_password, class: "form-label" %>
-            <small class="text-muted">(we need your current password to confirm changes)</small>
-            <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
-          </div>
+          <% unless resource.provider.present? %>
+            <div class="mb-3">
+              <%= f.label :current_password, class: "form-label" %>
+              <small class="text-muted">(we need your current password to confirm changes)</small>
+              <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
+            </div>
+          <% end %>
 
           <div class="d-grid mb-3">
             <%= f.submit "Update Profile", class: "btn btn-primary btn-lg" %>
