@@ -7,7 +7,7 @@
 
 ### Fixed
 - The CSS parser used to sanitize HTML is updated to 1.0.10, which closes two sanitizer bypasses
-- Hosts who sign in with Authentik can turn RSVP emails off from their profile. That form no longer asks them for a password they were never given
+- Hosts who sign in with Authentik can turn RSVP emails off from their profile. That form no longer asks them for a password they were never given, and it does not change their email or password
 
 ## [v0.35.0] - 2026-12-08
 

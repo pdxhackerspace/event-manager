@@ -14,7 +14,12 @@
 
           <div class="mb-3">
             <%= f.label :email, class: "form-label" %>
-            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+            <% if resource.provider.present? %>
+              <%= f.email_field :email, class: "form-control", readonly: true %>
+              <small class="text-muted">This address comes from Authentik.</small>
+            <% else %>
+              <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+            <% end %>
           </div>
 
           <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
@@ -76,24 +81,24 @@
             </small>
           </div>
 
-          <hr class="my-4">
-          <h5 class="mb-3">Change Password</h5>
-
-          <div class="mb-3">
-            <%= f.label :password, class: "form-label" %>
-            <small class="text-muted">(leave blank if you don't want to change it)</small>
-            <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
-            <% if @minimum_password_length %>
-              <small class="form-text text-muted"><%= @minimum_password_length %> characters minimum</small>
-            <% end %>
-          </div>
-
-          <div class="mb-3">
-            <%= f.label :password_confirmation, class: "form-label" %>
-            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
-          </div>
-
           <% unless resource.provider.present? %>
+            <hr class="my-4">
+            <h5 class="mb-3">Change Password</h5>
+
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label" %>
+              <small class="text-muted">(leave blank if you don't want to change it)</small>
+              <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+              <% if @minimum_password_length %>
+                <small class="form-text text-muted"><%= @minimum_password_length %> characters minimum</small>
+              <% end %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :password_confirmation, class: "form-label" %>
+              <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+            </div>
+
             <div class="mb-3">
               <%= f.label :current_password, class: "form-label" %>
               <small class="text-muted">(we need your current password to confirm changes)</small>
