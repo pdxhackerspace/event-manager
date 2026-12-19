@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [v0.36.1] - 2026-12-18
+
+### Changed
+- Published the v0.36.0 release notes
+
+## [v0.36.0] - 2026-12-18
+
 ### Added
 - Hosts are emailed when someone RSVPs, cancels, joins the wait list, or when a date fills up. These emails are on by default, and a host can turn them off under Notification Preferences on their profile
 
