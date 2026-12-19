@@ -94,7 +94,7 @@ Rails.application.routes.draw do
     end
 
     # Host management
-    resources :event_hosts, only: %i[create update destroy]
+    resources :event_hosts, only: %i[create destroy]
     resource :host_contact, only: :create
 
     resources :event_images, only: %i[create update destroy], path: 'images' do

@@ -237,12 +237,35 @@ RSpec.describe 'RSVPs', :mail, type: :request do
   end
 
   describe 'host notification preference' do
-    it 'emails the host only after they opt in' do
-      sign_in host
-      patch event_event_host_path(event, host), params: { notify_on_rsvp: '1' }
+    it 'emails the host about a new RSVP' do
       sign_in member
 
       expect { post occurrence_rsvp_path(occurrence) }.to have_enqueued_mail(RsvpHostMailer, :rsvp_activity)
+    end
+
+    it 'does not email a host who turned RSVP emails off' do
+      host.update!(rsvp_emails_enabled: false)
+      sign_in member
+
+      expect { post occurrence_rsvp_path(occurrence) }.not_to have_enqueued_mail(RsvpHostMailer, :rsvp_activity)
+    end
+
+    it 'offers the opt-out on profile settings' do
+      sign_in host
+
+      get edit_user_registration_path
+
+      expect(response.body).to include('Email me when RSVPs change')
+    end
+
+    it 'saves the opt-out from profile settings' do
+      sign_in host
+
+      patch user_registration_path, params: {
+        user: { name: host.name, email: host.email, rsvp_emails_enabled: '0', current_password: 'password123' }
+      }
+
+      expect(host.reload.rsvp_emails_enabled).to be false
     end
   end
 

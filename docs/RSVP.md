@@ -11,7 +11,7 @@ When a capacity-limited date is full, new RSVPs join the wait list. The host cho
 
 Hosts and admins can open the list from the date page. They can cancel someone, promote someone from the wait list, add a person, resend the email, and check people in during the event. Hosts see names only. For members, the name shown is their username. Admins also see the full name and email. The CSV follows the same rule.
 
-Each host can turn on "Email me about RSVPs" on the event page. That sends one email per new RSVP, cancellation, or wait-list join.
+Hosts are emailed when someone RSVPs, cancels, joins the wait list, or when a date fills up. A host can turn that off under Notification Preferences on their profile.
 
 Confirmed people get a reminder a week before, a day before, and on the morning of the event. The day-before reminder asks them to cancel if they can't make it when the date is full or has a wait list. They can opt out of reminders from the link in the email.
 

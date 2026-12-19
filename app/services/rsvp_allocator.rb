@@ -88,8 +88,9 @@ class RsvpAllocator
   end
 
   def mark_confirmed(rsvp)
+    was_full = occurrence.full?
     rsvp.update!(status: 'confirmed', confirmed_at: Time.current, offer_held_until: nil)
     RsvpNotifier.confirmed(rsvp)
-    RsvpNotifier.host_activity(rsvp, 'confirmed')
+    RsvpNotifier.host_confirmed(rsvp, was_full:)
   end
 end

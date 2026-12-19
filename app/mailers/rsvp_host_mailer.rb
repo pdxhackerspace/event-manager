@@ -11,12 +11,28 @@ class RsvpHostMailer < ApplicationMailer
       confirmed: @occurrence.rsvps.confirmed.count,
       waitlisted: @occurrence.rsvps.waitlisted.count
     }
+    @preferences_url = edit_user_registration_url
+    @activity_line = activity_line
     mail(to: EmailTestMode.recipient_for(user.email), subject: subject)
   end
 
   private
 
+  def activity_line
+    name = @rsvp.display_name
+    title = @event.title
+    case @action.to_s
+    when 'waitlisted' then "#{name} joined the wait list for #{title}."
+    when 'cancelled' then "#{name} cancelled their RSVP for #{title}."
+    when 'filled' then "#{title} is now full. #{name} took the last spot."
+    else "#{name} is confirmed for #{title}."
+    end
+  end
+
   def subject
-    "[#{@site_config&.organization_name || 'EventManager'}] RSVP update for #{@event.title}"
+    org = @site_config&.organization_name || 'EventManager'
+    return "[#{org}] #{@event.title} is full" if @action.to_s == 'filled'
+
+    "[#{org}] RSVP update for #{@event.title}"
   end
 end

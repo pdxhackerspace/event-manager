@@ -31,10 +31,18 @@ class RsvpNotifier
     end
 
     def host_activity(rsvp, action)
-      event = rsvp.event_occurrence.event
-      event.event_hosts.where(notify_on_rsvp: true).includes(:user).find_each do |membership|
-        RsvpHostMailer.rsvp_activity(membership.user, rsvp, action).deliver_later
+      recipients_for(rsvp).each do |user|
+        RsvpHostMailer.rsvp_activity(user, rsvp, action).deliver_later
       end
+    end
+
+    # was_full is the date's state before this RSVP was confirmed.
+    def host_confirmed(rsvp, was_full:)
+      host_activity(rsvp, 'confirmed')
+      return if was_full
+      return unless rsvp.event_occurrence.full?
+
+      host_activity(rsvp, 'filled')
     end
 
     def resend(rsvp)
@@ -55,6 +63,10 @@ class RsvpNotifier
 
     def skip?(rsvp)
       rsvp.email.blank? || rsvp.anonymized?
+    end
+
+    def recipients_for(rsvp)
+      rsvp.event_occurrence.event.hosts.where(rsvp_emails_enabled: true).select { |user| user.email.present? }
     end
   end
 end

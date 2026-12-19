@@ -54,6 +54,18 @@
 
           <div class="mb-3">
             <div class="form-check">
+              <%= f.check_box :rsvp_emails_enabled, class: "form-check-input" %>
+              <%= f.label :rsvp_emails_enabled, class: "form-check-label" do %>
+                <strong>Email me when RSVPs change</strong>
+              <% end %>
+            </div>
+            <small class="text-muted">
+              New RSVPs, cancellations, wait-list joins, and when a date you host fills up.
+            </small>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
               <%= f.check_box :show_name_on_reservations, class: "form-check-input" %>
               <%= f.label :show_name_on_reservations, class: "form-check-label" do %>
                 <strong>Show my name on equipment reservations</strong>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -72,7 +72,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.bigint "event_id", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
-    t.boolean "notify_on_rsvp", default: false, null: false
     t.index ["event_id", "user_id"], name: "index_event_hosts_on_event_id_and_user_id", unique: true
     t.index ["event_id"], name: "index_event_hosts_on_event_id"
     t.index ["user_id"], name: "index_event_hosts_on_user_id"
@@ -435,6 +434,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.string "directory_groups", default: [], null: false, array: true
     t.boolean "show_name_on_reservations", default: false, null: false
     t.string "reservation_feed_token"
+    t.boolean "rsvp_emails_enabled", default: true, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true, where: "((provider IS NOT NULL) AND (uid IS NOT NULL))"
     t.index ["reservation_feed_token"], name: "index_users_on_reservation_feed_token", unique: true
