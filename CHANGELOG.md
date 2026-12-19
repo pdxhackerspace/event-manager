@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Your profile shows whether reminder, followed-event, and RSVP emails are on or off
+
 ## [v0.36.1] - 2026-12-18
 
 ### Changed
