@@ -5,6 +5,9 @@
 ### Added
 - Hosts are emailed when someone RSVPs, cancels, joins the wait list, or when a date fills up. These emails are on by default, and a host can turn them off under Notification Preferences on their profile
 
+### Fixed
+- The CSS parser used to sanitize HTML is updated to 1.0.10, which closes two sanitizer bypasses
+
 ## [v0.35.0] - 2026-12-08
 
 ### Added
