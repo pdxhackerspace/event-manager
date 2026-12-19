@@ -39,10 +39,10 @@ Rails.application.routes.draw do
 
   # Manually add only the registration routes we need (no new/create for sign up)
   devise_scope :user do
-    get 'users/edit', to: 'devise/registrations#edit', as: :edit_user_registration
-    patch 'users', to: 'devise/registrations#update', as: :user_registration
-    put 'users', to: 'devise/registrations#update'
-    delete 'users', to: 'devise/registrations#destroy'
+    get 'users/edit', to: 'users/registrations#edit', as: :edit_user_registration
+    patch 'users', to: 'users/registrations#update', as: :user_registration
+    put 'users', to: 'users/registrations#update'
+    delete 'users', to: 'users/registrations#destroy'
   end
 
   # Sidekiq Web UI (admin only)
@@ -94,7 +94,7 @@ Rails.application.routes.draw do
     end
 
     # Host management
-    resources :event_hosts, only: %i[create update destroy]
+    resources :event_hosts, only: %i[create destroy]
     resource :host_contact, only: :create
 
     resources :event_images, only: %i[create update destroy], path: 'images' do

@@ -109,6 +109,58 @@ RSpec.describe RsvpService, :mail do
     end
   end
 
+  describe 'host emails' do
+    let(:host) { event.user }
+
+    it 'emails hosts when someone RSVPs and that RSVP fills the date' do
+      expect { service.create(user: member) }
+        .to have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(host, instance_of(Rsvp), 'confirmed')
+        .and have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(host, instance_of(Rsvp), 'filled')
+    end
+
+    it 'emails hosts when someone joins the wait list' do
+      service.create(user: member)
+      clear_enqueued_jobs
+
+      expect { service.create(user: create(:user)) }
+        .to have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(host, instance_of(Rsvp), 'waitlisted')
+        .and have_enqueued_mail(RsvpHostMailer, :rsvp_activity).once
+    end
+
+    it 'emails hosts when an RSVP is cancelled' do
+      service.create(user: member)
+      rsvp = occurrence.rsvps.confirmed.first
+      clear_enqueued_jobs
+
+      expect { service.cancel!(rsvp, via: 'self') }
+        .to have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(host, rsvp, 'cancelled')
+    end
+
+    it 'skips a host who turned RSVP emails off and still emails the others' do
+      host.update!(rsvp_emails_enabled: false)
+      cohost = create(:user)
+      event.add_host(cohost)
+
+      expect { service.create(user: member) }
+        .to have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(cohost, instance_of(Rsvp), 'confirmed')
+        .and have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(cohost, instance_of(Rsvp), 'filled')
+        .and have_enqueued_mail(RsvpHostMailer, :rsvp_activity).twice
+    end
+
+    it 'does not send another full notice when a held spot is claimed' do
+      event.update!(waitlist_mode: 'sequential')
+      service.create(user: member)
+      waiting = service.create(user: create(:user))
+      service.cancel!(occurrence.rsvps.confirmed.first, via: 'self')
+      held = waiting.rsvp.reload
+      clear_enqueued_jobs
+
+      expect { service.claim!(held) }
+        .to have_enqueued_mail(RsvpHostMailer, :rsvp_activity).with(host, held, 'confirmed')
+        .and have_enqueued_mail(RsvpHostMailer, :rsvp_activity).once
+    end
+  end
+
   describe '#confirm_pending!' do
     it 'gives the guest the spot after they confirm' do
       created = service.create(name: 'Grace', email: 'grace@example.com')

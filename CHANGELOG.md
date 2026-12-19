@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- Hosts are emailed when someone RSVPs, cancels, joins the wait list, or when a date fills up. These emails are on by default, and a host can turn them off under Notification Preferences on their profile
+
+### Fixed
+- The CSS parser used to sanitize HTML is updated to 1.0.10, which closes two sanitizer bypasses
+- Hosts who sign in with Authentik can turn RSVP emails off from their profile. That form no longer asks them for a password they were never given, and it does not change their email or password
+
 ## [v0.35.0] - 2026-12-08
 
 ### Added

@@ -328,6 +328,12 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'rsvp_emails_enabled' do
+    it 'defaults to true' do
+      expect(create(:user).rsvp_emails_enabled).to be true
+    end
+  end
+
   describe 'email_reminders_enabled' do
     it 'defaults to true' do
       user = create(:user)

@@ -237,13 +237,84 @@ RSpec.describe 'RSVPs', :mail, type: :request do
   end
 
   describe 'host notification preference' do
-    it 'emails the host only after they opt in' do
-      sign_in host
-      patch event_event_host_path(event, host), params: { notify_on_rsvp: '1' }
+    it 'emails the host about a new RSVP' do
       sign_in member
 
       expect { post occurrence_rsvp_path(occurrence) }.to have_enqueued_mail(RsvpHostMailer, :rsvp_activity)
     end
+
+    it 'does not email a host who turned RSVP emails off' do
+      host.update!(rsvp_emails_enabled: false)
+      sign_in member
+
+      expect { post occurrence_rsvp_path(occurrence) }.not_to have_enqueued_mail(RsvpHostMailer, :rsvp_activity)
+    end
+
+    it 'offers the opt-out on profile settings' do
+      sign_in host
+
+      get edit_user_registration_path
+
+      expect(response.body).to include('Email me when RSVPs change')
+    end
+
+    it 'saves the opt-out from profile settings' do
+      sign_in host
+
+      patch user_registration_path, params: {
+        user: { name: host.name, email: host.email, rsvp_emails_enabled: '0', current_password: 'password123' }
+      }
+
+      expect(host.reload.rsvp_emails_enabled).to be false
+    end
+
+    it 'lets an Authentik host save the opt-out without a password' do
+      oauth_host = create_authentik_host
+      sign_in oauth_host
+
+      get edit_user_registration_path
+      expect(response.body).not_to include('name="user[current_password]"')
+
+      patch user_registration_path, params: { user: { name: oauth_host.name, rsvp_emails_enabled: '0' } }
+
+      expect(oauth_host.reload.rsvp_emails_enabled).to be false
+    end
+
+    it 'ignores email and password changes from an Authentik profile' do
+      oauth_host = create_authentik_host
+      sign_in oauth_host
+
+      patch user_registration_path, params: {
+        user: {
+          name: oauth_host.name, email: 'changed@example.com',
+          password: 'new-password-123', password_confirmation: 'new-password-123'
+        }
+      }
+
+      oauth_host.reload
+      expect(oauth_host.email).to eq('rsvp-host@example.com')
+      expect(oauth_host.valid_password?('new-password-123')).to be false
+    end
+
+    it 'still requires a password before a local account can opt out' do
+      sign_in host
+
+      patch user_registration_path, params: {
+        user: { name: host.name, email: host.email, rsvp_emails_enabled: '0' }
+      }
+
+      expect(host.reload.rsvp_emails_enabled).to be true
+    end
+  end
+
+  def create_authentik_host
+    User.from_omniauth(
+      OmniAuth::AuthHash.new(
+        provider: 'authentik', uid: 'rsvp-host-1',
+        info: { email: 'rsvp-host@example.com', name: 'RSVP Host', nickname: 'rsvphost' },
+        extra: { raw_info: { is_admin: false, is_event_host: true } }
+      )
+    )
   end
 
   it 'links a guest RSVP to the member when they log in through Authentik' do

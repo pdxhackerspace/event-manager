@@ -14,7 +14,12 @@
 
           <div class="mb-3">
             <%= f.label :email, class: "form-label" %>
-            <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+            <% if resource.provider.present? %>
+              <%= f.email_field :email, class: "form-control", readonly: true %>
+              <small class="text-muted">This address comes from Authentik.</small>
+            <% else %>
+              <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control", required: true %>
+            <% end %>
           </div>
 
           <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
@@ -54,6 +59,18 @@
 
           <div class="mb-3">
             <div class="form-check">
+              <%= f.check_box :rsvp_emails_enabled, class: "form-check-input" %>
+              <%= f.label :rsvp_emails_enabled, class: "form-check-label" do %>
+                <strong>Email me when RSVPs change</strong>
+              <% end %>
+            </div>
+            <small class="text-muted">
+              New RSVPs, cancellations, wait-list joins, and when a date you host fills up.
+            </small>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
               <%= f.check_box :show_name_on_reservations, class: "form-check-input" %>
               <%= f.label :show_name_on_reservations, class: "form-check-label" do %>
                 <strong>Show my name on equipment reservations</strong>
@@ -64,28 +81,30 @@
             </small>
           </div>
 
-          <hr class="my-4">
-          <h5 class="mb-3">Change Password</h5>
+          <% unless resource.provider.present? %>
+            <hr class="my-4">
+            <h5 class="mb-3">Change Password</h5>
 
-          <div class="mb-3">
-            <%= f.label :password, class: "form-label" %>
-            <small class="text-muted">(leave blank if you don't want to change it)</small>
-            <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
-            <% if @minimum_password_length %>
-              <small class="form-text text-muted"><%= @minimum_password_length %> characters minimum</small>
-            <% end %>
-          </div>
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label" %>
+              <small class="text-muted">(leave blank if you don't want to change it)</small>
+              <%= f.password_field :password, autocomplete: "new-password", class: "form-control" %>
+              <% if @minimum_password_length %>
+                <small class="form-text text-muted"><%= @minimum_password_length %> characters minimum</small>
+              <% end %>
+            </div>
 
-          <div class="mb-3">
-            <%= f.label :password_confirmation, class: "form-label" %>
-            <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
-          </div>
+            <div class="mb-3">
+              <%= f.label :password_confirmation, class: "form-label" %>
+              <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control" %>
+            </div>
 
-          <div class="mb-3">
-            <%= f.label :current_password, class: "form-label" %>
-            <small class="text-muted">(we need your current password to confirm changes)</small>
-            <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
-          </div>
+            <div class="mb-3">
+              <%= f.label :current_password, class: "form-label" %>
+              <small class="text-muted">(we need your current password to confirm changes)</small>
+              <%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", required: true %>
+            </div>
+          <% end %>
 
           <div class="d-grid mb-3">
             <%= f.submit "Update Profile", class: "btn btn-primary btn-lg" %>
