@@ -81,6 +81,11 @@ updates:
       - "javascript"
     commit-message:
       prefix: "chore(deps)"
+    # Bootstrap 5 still calls Sass color functions that Dart Sass 2 removed.
+    # Stay on Sass 1.x until the app moves to Bootstrap 6.
+    ignore:
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
     groups:
       # Group build tools together
       build-tools:

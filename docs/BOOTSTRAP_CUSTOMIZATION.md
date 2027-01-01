@@ -73,14 +73,14 @@ $font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
 
 ## Why the Warnings Exist
 
-Bootstrap 5.3 uses **old Sass syntax** that will be removed in Dart Sass 3.0:
+Bootstrap 5.3 uses **old Sass syntax**. Dart Sass 1.x still compiles it with deprecation warnings. Dart Sass 2 removed the global `red()`, `green()`, and `blue()` functions, so Bootstrap 5 fails to compile with Sass 2:
 
 - Old: `@import`, `mix()`, `red()`, `blue()`, `unit()`
 - New: `@use`, `color.mix()`, `color.channel()`, `math.unit()`
 
 **Bootstrap's Status:**
-- Bootstrap 5.x: Still uses old syntax
-- Bootstrap 6.x: Will use modern Sass (in development)
+- Bootstrap 5.x: Still uses old syntax; stay on Dart Sass 1.x
+- Bootstrap 6.x: Uses modern Sass and compiles with Sass 2
 
 **Our code is modern** - we used `@use` syntax. The warnings are from Bootstrap's internal files, which we can't fix.
 
