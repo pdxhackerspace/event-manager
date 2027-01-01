@@ -21,14 +21,14 @@ if ENV['COVERAGE']
   SimpleCov.start 'rails' do
     enable_coverage :branch
 
-    add_filter '/spec/'
-    add_filter '/config/'
-    add_filter '/db/'
-    add_filter '/lib/tasks/'
+    skip '/spec/'
+    skip '/config/'
+    skip '/db/'
+    skip '/lib/tasks/'
 
-    add_group 'Policies', 'app/policies'
-    add_group 'Serializers', 'app/serializers'
-    add_group 'Services', 'app/services'
+    group 'Policies', 'app/policies'
+    group 'Serializers', 'app/serializers'
+    group 'Services', 'app/services'
 
     # parallel_rspec runs two processes; merge their results rather than letting
     # the second overwrite the first.

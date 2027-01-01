@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+- Puma, Pagy, image processing, Bootsnap, and the debug gem are updated. Image processing 2.3 and Pagy 43.8.11 through 43.9 include earlier security fixes
+- Sass stays on 1.109. The 2.x line cannot compile Bootstrap 5, which still uses the color functions Sass 2 removed
+- The production Trivy SARIF upload uses github/codeql-action 4.39.7
+
+### Fixed
+- Dependency audit findings are patched: Trix, JWT, OmniAuth, Bootsnap, MessagePack, Nokogiri, RDoc, RubyZip, SimpleCov, and minimatch
+
 ## [v0.36.2] - 2026-12-18
 
 ### Added
